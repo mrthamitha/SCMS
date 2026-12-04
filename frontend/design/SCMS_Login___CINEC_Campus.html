@@ -1,0 +1,367 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SCMS Login — CINEC Campus</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="0ab917d7a73a15fe===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#006194',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#007BB9',
+        'on-primary-container': '#FAFCFF',
+        'secondary': '#43617C',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#CCE5FF',
+        'on-secondary-container': '#003351',
+        'accent': '#D97706',
+        'on-accent': '#2A2A2A',
+        'accent-container': '#FEF3C7',
+        'on-accent-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#F4F9FF',
+        'on-background': '#181C20',
+        'surface': '#F4F9FF',
+        'on-surface': '#181C20',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#EBF3FE',
+        'surface-container': '#E2ECF9',
+        'surface-container-high': '#D8E5F5',
+        'surface-variant': '#CFE0F4',
+        'on-surface-variant': '#3F4850',
+        'outline': '#575F68',
+        'outline-variant': '#B9CBE0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Hanken Grotesk"', 'sans-serif'],
+        'headline': ['"Hanken Grotesk"', 'sans-serif'],
+        'title': ['"Hanken Grotesk"', 'sans-serif'],
+        'body': ['"Outfit"', 'sans-serif'],
+        'label': ['"Outfit"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@600;700&amp;family=Outfit:wght@400;500;600&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col justify-between">
+    <!-- Top Institutional Header Strip -->
+    <header class="bg-surface-container-lowest border-b border-outline-variant">
+      <div class="max-w-6xl mx-auto px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-10 h-10 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">school</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface leading-tight">CINEC Campus</span>
+            <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Smart Complaint Management System</span>
+          </div>
+        </div>
+
+        <nav aria-label="Portal navigation" class="flex items-center gap-gutter-md">
+          <span data-design-text-token="body-md" class="text-body-md text-on-surface-variant hidden sm:inline">New to SCMS?</span>
+          <a href="../scms-register/SCMSRegister.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-2 rounded bg-surface-container-lowest text-primary border border-outline-variant font-label hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg" class="text-label-lg">Register account</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Two-Column Auth Card with Subtle Campus Photo Backdrop -->
+    <main class="relative flex-1 flex items-center justify-center px-gutter-lg py-gutter-xl overflow-hidden">
+      <!-- Subtle Campus Photo Backdrop -->
+      <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAuM9C30gddgsOG0fhPa8BVIGdjTFKv90h1JveYPYbZcmJbKrQXJJC4scfGwPOni0851pYr4EbHjXPEATFWRbhL9H8dMonjjxAChaop1mlYKxDvvAz2YfluP6PFi3_Z6bCEd60CB7rkBt_m9bgcO2BboaIgx-CFH0PmeIuw-2tGiVucy5dOxpEsRfBgTablNx6gwOQCUnp8sbe3tbO-9HNTwnozp2A4Z2ubSegUAf4lEYBhKtBaVOonTw" alt class="w-full h-full object-cover opacity-25" data-stitch-original-src="25ddc3ff49c53954===../../images/cinec_bg_campus.jpg">
+        <div class="absolute inset-0 bg-surface/75"></div>
+      </div>
+
+      <div class="relative z-10 w-full max-w-5xl rounded-md bg-surface-container-lowest border border-outline-variant overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+        <!-- Left Column: Login Form -->
+        <section class="lg:col-span-7 p-gutter-xl flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface text-balance">Sign in to SCMS</h1>
+            <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant text-pretty">
+              Access your CINEC complaint portal to submit issues, view department routing, and track resolutions.
+            </p>
+          </div>
+
+          <!-- Role-Tabbed Switcher -->
+          <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="flex flex-col gap-gutter-md">
+            <div role="tablist" aria-label="User role" class="grid grid-cols-3 gap-gutter-xs p-1 rounded bg-surface-container-low border border-outline-variant">
+              <button type="button" role="tab" id="tab-student" aria-selected="true" aria-controls="login-form" tabindex="0" data-role="student" class="role-tab px-gutter-md py-2 rounded-sm bg-surface-container-lowest text-primary font-label border border-outline-variant transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <span data-design-text-token="label-lg" class="text-label-lg">Student</span>
+              </button>
+              <button type="button" role="tab" id="tab-staff" aria-selected="false" aria-controls="login-form" tabindex="-1" data-role="staff" class="role-tab px-gutter-md py-2 rounded-sm text-on-surface-variant hover:text-on-surface font-label transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <span data-design-text-token="label-lg" class="text-label-lg">Staff</span>
+              </button>
+              <button type="button" role="tab" id="tab-admin" aria-selected="false" aria-controls="login-form" tabindex="-1" data-role="admin" class="role-tab px-gutter-md py-2 rounded-sm text-on-surface-variant hover:text-on-surface font-label transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <span data-design-text-token="label-lg" class="text-label-lg">Admin</span>
+              </button>
+            </div>
+          </div>
+
+          <form id="login-form" class="flex flex-col gap-gutter-md" novalidate>
+            <!-- Identifier Field -->
+            <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs">
+              <span id="identifier-label" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">CINEC Registration No. or Email</span>
+              <div class="relative flex items-center">
+                <span class="material-symbols-outlined text-outline text-body-lg absolute left-3 pointer-events-none" aria-hidden="true">badge</span>
+                <input id="identifier-input" type="text" required placeholder="OTH/IT/IT_IFLS_001/B004/0015 or student@cinec.edu" aria-describedby="identifier-hint" class="w-full pl-10 pr-gutter-md py-2.5 rounded bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change ease-state-change">
+              </div>
+              <span id="identifier-hint" data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">
+                Use your student registration number or official @cinec.edu email
+              </span>
+            </label>
+
+            <!-- Password Field -->
+            <label data-component-id="input-field-password" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Password</span>
+                <a href="#forgot-password" class="text-label-sm font-label text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+                  <span data-design-text-token="label-sm">Forgot password?</span>
+                </a>
+              </div>
+              <div class="relative flex items-center">
+                <span class="material-symbols-outlined text-outline text-body-lg absolute left-3 pointer-events-none" aria-hidden="true">lock</span>
+                <input id="password-input" type="password" required autocomplete="current-password" placeholder="Enter your password" class="w-full pl-10 pr-11 py-2.5 rounded bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change ease-state-change">
+                <button id="toggle-password" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle password visibility" class="absolute right-1.5 inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+                  <span id="toggle-password-icon" class="material-symbols-outlined text-body-lg" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+            </label>
+
+            <!-- Remember Device -->
+            <div class="flex items-center justify-between gap-gutter-md pt-gutter-xs">
+              <label class="inline-flex items-center gap-gutter-sm cursor-pointer">
+                <input type="checkbox" class="w-4 h-4 rounded-sm border-outline-variant text-primary focus:ring-primary">
+                <span data-design-text-token="body-md" class="text-body-md text-on-surface-variant">Keep me signed in on this campus device</span>
+              </label>
+            </div>
+
+            <!-- Inline Feedback Banner (Hidden by default) -->
+            <div id="login-feedback" role="status" class="hidden rounded bg-secondary-container text-on-secondary-container px-gutter-md py-gutter-sm border border-outline-variant flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-body-lg shrink-0" aria-hidden="true">check_circle</span>
+              <span id="login-feedback-text" data-design-text-token="body-md" class="text-body-md"></span>
+            </div>
+
+            <!-- Primary Submit -->
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-primary text-on-primary font-label hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-[0.99] transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">login</span>
+              <span data-design-text-token="label-lg" class="text-label-lg">Sign in to SCMS</span>
+            </button>
+
+            <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant text-center pt-gutter-xs">
+              First time using the complaint portal?
+              <a href="../scms-register/SCMSRegister.html" class="font-label text-primary hover:underline">Create an SCMS account</a>
+            </p>
+          </form>
+        </section>
+
+        <!-- Right Column: Campus Visual & Smart Lifecycle Overview -->
+        <aside class="lg:col-span-5 bg-surface-container-low border-t lg:border-t-0 lg:border-l border-outline-variant p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCdCUxfRPMM-P66ruTuHoYHESo-ytbKjW2R909m-dgPwUgx1lGYvIfwKQH915xPosUjGt85RmCPsPdrHOaIOJGBUsovjXb976YXbsurK5LaSJsPs4EBBn3mIsbShQ402YrXDUcsFjbjFIwULOe-VwtrTMeIKAkKNtpe4jWdsaaW53jCssFAhVd__ht2-EPQCYjMURvwR3vKzfrSaPLcYybmLT_CfpezzwlopSYJJaSJ4qfPRHAu47pcLP8" alt="CINEC Campus Malabe academic building" class="w-full h-44 object-cover rounded border border-outline-variant" data-stitch-original-src="8fc6fa95dd02f6e6===../../images/cinec_campus_hub.jpg">
+
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="inline-flex items-center gap-gutter-xs self-start px-gutter-sm py-1 rounded-full bg-accent-container text-on-accent-container">
+                <span class="material-symbols-outlined text-body-sm" aria-hidden="true">auto_awesome</span>
+                <span data-design-text-token="label-sm" class="text-label-sm">Automated Campus Routing</span>
+              </div>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">
+                Faster, transparent resolution at CINEC
+              </h2>
+              <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant text-pretty">
+                Every complaint is automatically categorized, prioritized, and tracked until verified.
+              </p>
+            </div>
+
+            <!-- Compact Lifecycle Steps -->
+            <ul class="flex flex-col gap-gutter-sm pt-gutter-xs">
+              <li class="flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-primary text-body-lg mt-0.5 shrink-0" aria-hidden="true">category</span>
+                <span data-design-text-token="body-md" class="text-body-md text-on-surface">Smart categorization &amp; priority assignment</span>
+              </li>
+              <li class="flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-primary text-body-lg mt-0.5 shrink-0" aria-hidden="true">track_changes</span>
+                <span data-design-text-token="body-md" class="text-body-md text-on-surface">Real-time status tracking by department</span>
+              </li>
+              <li class="flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-primary text-body-lg mt-0.5 shrink-0" aria-hidden="true">verified</span>
+                <span data-design-text-token="body-md" class="text-body-md text-on-surface">Resolution verification before ticket closure</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Helpdesk Card -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded bg-surface-container-lowest border border-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-primary text-body-lg" aria-hidden="true">support_agent</span>
+              <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Malabe IT Helpdesk</h3>
+            </div>
+            <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">
+              Having trouble accessing your student or staff account? Reach us at
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">scms-support@cinec.edu</span>
+            </p>
+          </article>
+        </aside>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-outline-variant bg-surface-container-lowest">
+      <div class="max-w-6xl mx-auto px-gutter-lg py-gutter-md flex flex-col sm:flex-row items-center justify-between gap-gutter-sm">
+        <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">
+          CINEC Campus — Millennium Drive, IT Park, Malabe
+        </span>
+        <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">
+          Smart Complaint Management System (SCMS)
+        </span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var tabs = document.querySelectorAll('.role-tab');
+      var identifierLabel = document.getElementById('identifier-label');
+      var identifierInput = document.getElementById('identifier-input');
+      var identifierHint = document.getElementById('identifier-hint');
+      var activeRole = 'student';
+
+      var roleConfig = {
+        student: {
+          label: 'CINEC Registration No. or Email',
+          placeholder: 'OTH/IT/IT_IFLS_001/B004/0015 or student@cinec.edu',
+          hint: 'Use your student registration number or official @cinec.edu email'
+        },
+        staff: {
+          label: 'Staff ID or CINEC Email',
+          placeholder: 'EMP/IT/0241 or lecturer@cinec.edu',
+          hint: 'Use your CINEC staff ID or faculty email address'
+        },
+        admin: {
+          label: 'Department Admin Email',
+          placeholder: 'dept.admin@cinec.edu',
+          hint: 'Authorized department coordinators and SCMS administrators'
+        }
+      };
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          activeRole = tab.getAttribute('data-role');
+          tabs.forEach(function (t) {
+            var selected = t === tab;
+            t.setAttribute('aria-selected', selected ? 'true' : 'false');
+            t.setAttribute('tabindex', selected ? '0' : '-1');
+            if (selected) {
+              t.classList.add('bg-surface-container-lowest', 'text-primary', 'border', 'border-outline-variant');
+              t.classList.remove('text-on-surface-variant');
+            } else {
+              t.classList.remove('bg-surface-container-lowest', 'text-primary', 'border', 'border-outline-variant');
+              t.classList.add('text-on-surface-variant');
+            }
+          });
+          var cfg = roleConfig[activeRole];
+          identifierLabel.textContent = cfg.label;
+          identifierInput.placeholder = cfg.placeholder;
+          identifierHint.textContent = cfg.hint;
+        });
+      });
+
+      var toggleBtn = document.getElementById('toggle-password');
+      var passwordInput = document.getElementById('password-input');
+      var toggleIcon = document.getElementById('toggle-password-icon');
+      toggleBtn.addEventListener('click', function () {
+        var isHidden = passwordInput.type === 'password';
+        passwordInput.type = isHidden ? 'text' : 'password';
+        toggleIcon.textContent = isHidden ? 'visibility_off' : 'visibility';
+      });
+
+      var forgotLink = document.querySelector('a[href="#forgot-password"]');
+      forgotLink.addEventListener('click', function (e) {
+        e.preventDefault();
+        feedback.classList.remove('hidden', 'bg-error-container', 'text-on-error-container');
+        feedback.classList.add('bg-secondary-container', 'text-on-secondary-container');
+        feedbackText.textContent = 'Password reset link sent to your @cinec.edu email, or contact scms-support@cinec.edu.';
+      });
+
+      var form = document.getElementById('login-form');
+      var feedback = document.getElementById('login-feedback');
+      var feedbackText = document.getElementById('login-feedback-text');
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!identifierInput.value.trim() || !passwordInput.value.trim()) {
+          feedback.classList.remove('hidden', 'bg-secondary-container', 'text-on-secondary-container');
+          feedback.classList.add('bg-error-container', 'text-on-error-container');
+          feedbackText.textContent = 'Please enter both your CINEC identifier and password.';
+          return;
+        }
+        feedback.classList.remove('hidden', 'bg-error-container', 'text-on-error-container');
+        feedback.classList.add('bg-secondary-container', 'text-on-secondary-container');
+        feedbackText.textContent = 'Credentials verified for ' + activeRole + ' portal. Redirecting...';
+        var target = (activeRole === 'staff' || activeRole === 'admin')
+          ? '../scms-department-queue/SCMSDepartmentQueue.html'
+          : '../scms-dashboard/SCMSDashboard.html';
+        setTimeout(function () {
+          window.location.href = target;
+        }, 450);
+      });
+    })();
+  </script>
+
+
+</body></html>

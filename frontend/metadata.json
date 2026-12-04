@@ -1,0 +1,6 @@
+{
+  "name": "CINEC Campus — Smart Complaint Management System",
+  "description": "Smart Complaint Management System (SCMS) for CINEC Campus Malabe — submit, auto-route, track, and verify resolution of campus issues.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

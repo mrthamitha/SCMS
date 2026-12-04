@@ -1,0 +1,326 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Department Queue — CINEC Campus</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="0ab917d7a73a15fe===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#006194',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#007BB9',
+        'on-primary-container': '#FAFCFF',
+        'secondary': '#43617C',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#CCE5FF',
+        'on-secondary-container': '#003351',
+        'accent': '#D97706',
+        'on-accent': '#2A2A2A',
+        'accent-container': '#FEF3C7',
+        'on-accent-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#F4F9FF',
+        'on-background': '#181C20',
+        'surface': '#F4F9FF',
+        'on-surface': '#181C20',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#EBF3FE',
+        'surface-container': '#E2ECF9',
+        'surface-container-high': '#D8E5F5',
+        'surface-variant': '#CFE0F4',
+        'on-surface-variant': '#3F4850',
+        'outline': '#575F68',
+        'outline-variant': '#B9CBE0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Hanken Grotesk"', 'sans-serif'],
+        'headline': ['"Hanken Grotesk"', 'sans-serif'],
+        'title': ['"Hanken Grotesk"', 'sans-serif'],
+        'body': ['"Outfit"', 'sans-serif'],
+        'label': ['"Outfit"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@600;700&amp;family=Outfit:wght@400;500;600&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col justify-between">
+    <!-- Shared App Shell Header -->
+    <header class="bg-surface-container-lowest border-b border-outline-variant sticky top-0 z-20">
+      <div class="max-w-6xl mx-auto px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-10 h-10 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">school</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface leading-tight">CINEC Campus</span>
+            <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Smart Complaint Management System</span>
+          </div>
+        </div>
+
+        <nav aria-label="Primary navigation" class="flex items-center gap-gutter-xs">
+          <a href="../scms-dashboard/SCMSDashboard.html" class="px-gutter-md py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg" class="text-label-lg">Dashboard</span>
+          </a>
+          <a href="../scms-submit-complaint/SCMSSubmitComplaint.html" class="px-gutter-md py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg" class="text-label-lg">Submit Complaint</span>
+          </a>
+          <a href="../scms-complaint-detail/SCMSComplaintDetail.html" class="px-gutter-md py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg" class="text-label-lg">Track Complaint</span>
+          </a>
+          <a href="../scms-department-queue/SCMSDepartmentQueue.html" aria-current="page" class="px-gutter-md py-2 rounded bg-secondary-container text-on-secondary-container font-label">
+            <span data-design-text-token="label-lg" class="text-label-lg">Department Queue</span>
+          </a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded bg-surface-container-low border border-outline-variant">
+            <div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
+              <span data-design-text-token="label-sm" class="text-label-sm">NP</span>
+            </div>
+            <div class="hidden md:flex flex-col">
+              <span data-design-text-token="label-sm" class="text-label-sm text-on-surface leading-tight">N. P. Chandrarathna</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant leading-tight">B004/0015</span>
+            </div>
+          </div>
+          <a href="../scms-login/SCMSLogin.html" aria-label="Sign out" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="inline-flex items-center justify-center w-9 h-9 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">logout</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content with Subtle Campus Photo Backdrop -->
+    <div class="relative flex-1 flex flex-col overflow-hidden">
+      <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAuM9C30gddgsOG0fhPa8BVIGdjTFKv90h1JveYPYbZcmJbKrQXJJC4scfGwPOni0851pYr4EbHjXPEATFWRbhL9H8dMonjjxAChaop1mlYKxDvvAz2YfluP6PFi3_Z6bCEd60CB7rkBt_m9bgcO2BboaIgx-CFH0PmeIuw-2tGiVucy5dOxpEsRfBgTablNx6gwOQCUnp8sbe3tbO-9HNTwnozp2A4Z2ubSegUAf4lEYBhKtBaVOonTw" alt class="w-full h-full object-cover opacity-20" data-stitch-original-src="25ddc3ff49c53954===../../images/cinec_bg_campus.jpg">
+        <div class="absolute inset-0 bg-surface/80"></div>
+      </div>
+    <main class="relative z-10 flex-1 max-w-6xl w-full mx-auto px-gutter-lg py-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Department Queue</h1>
+          <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant">
+            Auto-categorized and prioritized complaints routed to CINEC Campus departments.
+          </p>
+        </div>
+
+        <!-- Search Box -->
+        <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="w-full sm:w-72">
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined text-outline text-body-lg absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+            <input id="queue-search" type="search" placeholder="Search ticket ID or issue..." class="w-full pl-10 pr-gutter-md py-2 rounded bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change ease-state-change">
+          </div>
+        </label>
+      </div>
+
+      <!-- Queue Filter Tabs -->
+      <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+        <div role="tablist" aria-label="Queue filters" class="inline-flex flex-wrap gap-gutter-xs p-1 rounded bg-surface-container-low border border-outline-variant">
+          <button type="button" role="tab" aria-selected="true" data-filter="all" class="queue-tab px-gutter-md py-2 rounded-sm bg-surface-container-lowest text-primary font-label border border-outline-variant">
+            <span data-design-text-token="label-lg" class="text-label-lg">All Active (4)</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-filter="High" class="queue-tab px-gutter-md py-2 rounded-sm text-on-surface-variant hover:text-on-surface font-label">
+            <span data-design-text-token="label-lg" class="text-label-lg">High Priority (2)</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-filter="Pending Verification" class="queue-tab px-gutter-md py-2 rounded-sm text-on-surface-variant hover:text-on-surface font-label">
+            <span data-design-text-token="label-lg" class="text-label-lg">Awaiting Verification (1)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Department Queue Table -->
+      <section class="rounded-md bg-surface-container-lowest border border-outline-variant overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-surface-container-low border-b border-outline-variant">
+                <th class="px-gutter-lg py-3"><span data-design-text-token="label-sm" class="text-label-sm text-on-surface-variant">Ticket ID</span></th>
+                <th class="px-gutter-lg py-3"><span data-design-text-token="label-sm" class="text-label-sm text-on-surface-variant">Summary</span></th>
+                <th class="px-gutter-lg py-3"><span data-design-text-token="label-sm" class="text-label-sm text-on-surface-variant">Assigned Dept</span></th>
+                <th class="px-gutter-lg py-3"><span data-design-text-token="label-sm" class="text-label-sm text-on-surface-variant">Priority</span></th>
+                <th class="px-gutter-lg py-3"><span data-design-text-token="label-sm" class="text-label-sm text-on-surface-variant">Status</span></th>
+                <th class="px-gutter-lg py-3 text-right"><span data-design-text-token="label-sm" class="text-label-sm text-on-surface-variant">Action</span></th>
+              </tr>
+            </thead>
+            <tbody id="queue-tbody" class="divide-y divide-outline-variant">
+              <tr data-priority="High" data-status="Pending Verification" class="queue-row hover:bg-surface-container-low/60 transition-colors duration-state-change ease-state-change">
+                <td class="px-gutter-lg py-4"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">SCMS-2026-0142</span></td>
+                <td class="px-gutter-lg py-4">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Projector &amp; HDMI port failure in IT Lab 04</span>
+                    <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Reporter: N. P. Chandrarathna (B004/0015)</span>
+                  </div>
+                </td>
+                <td class="px-gutter-lg py-4"><span data-design-text-token="body-md" class="text-body-md text-on-surface">IT Services</span></td>
+                <td class="px-gutter-lg py-4"><span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-1 rounded-full bg-error-container text-on-error-container text-label-sm">High</span></td>
+                <td class="px-gutter-lg py-4"><span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-1 rounded-full bg-accent-container text-on-accent-container text-label-sm">Verify Fix</span></td>
+                <td class="px-gutter-lg py-4 text-right"><a href="../scms-complaint-detail/SCMSComplaintDetail.html" class="font-label text-label-lg text-primary hover:underline">Open</a></td>
+              </tr>
+
+              <tr data-priority="High" data-status="Assigned" class="queue-row hover:bg-surface-container-low/60 transition-colors duration-state-change ease-state-change">
+                <td class="px-gutter-lg py-4"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">SCMS-2026-0134</span></td>
+                <td class="px-gutter-lg py-4">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">SE2204 module enrollment sync error on LMS</span>
+                    <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Reporter: W. T. D. Rajarathna (B004/0023)</span>
+                  </div>
+                </td>
+                <td class="px-gutter-lg py-4"><span data-design-text-token="body-md" class="text-body-md text-on-surface">Academic Affairs</span></td>
+                <td class="px-gutter-lg py-4"><span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-1 rounded-full bg-error-container text-on-error-container text-label-sm">High</span></td>
+                <td class="px-gutter-lg py-4"><span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-1 rounded-full bg-surface-container text-on-surface-variant text-label-sm">Assigned</span></td>
+                <td class="px-gutter-lg py-4 text-right"><a href="../scms-complaint-detail/SCMSComplaintDetail.html" class="font-label text-label-lg text-primary hover:underline">Open</a></td>
+              </tr>
+
+              <tr data-priority="Medium" data-status="In Progress" class="queue-row hover:bg-surface-container-low/60 transition-colors duration-state-change ease-state-change">
+                <td class="px-gutter-lg py-4"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">SCMS-2026-0139</span></td>
+                <td class="px-gutter-lg py-4">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Air conditioning leak near Library Level 2</span>
+                    <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Reporter: D. H. N. Weerakoon (B004/0044)</span>
+                  </div>
+                </td>
+                <td class="px-gutter-lg py-4"><span data-design-text-token="body-md" class="text-body-md text-on-surface">Facilities &amp; Maintenance</span></td>
+                <td class="px-gutter-lg py-4"><span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-1 rounded-full bg-accent-container text-on-accent-container text-label-sm">Medium</span></td>
+                <td class="px-gutter-lg py-4"><span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-1 rounded-full bg-secondary-container text-on-secondary-container text-label-sm">In Progress</span></td>
+                <td class="px-gutter-lg py-4 text-right"><a href="../scms-complaint-detail/SCMSComplaintDetail.html" class="font-label text-label-lg text-primary hover:underline">Open</a></td>
+              </tr>
+
+              <tr data-priority="Low" data-status="Verified &amp; Closed" class="queue-row hover:bg-surface-container-low/60 transition-colors duration-state-change ease-state-change">
+                <td class="px-gutter-lg py-4"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">SCMS-2026-0128</span></td>
+                <td class="px-gutter-lg py-4">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Cafeteria seating area lighting replacement</span>
+                    <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Reporter: K. C. P. Dewmini (B004/0059)</span>
+                  </div>
+                </td>
+                <td class="px-gutter-lg py-4"><span data-design-text-token="body-md" class="text-body-md text-on-surface">Facilities &amp; Maintenance</span></td>
+                <td class="px-gutter-lg py-4"><span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-1 rounded-full bg-surface-container text-on-surface-variant text-label-sm">Low</span></td>
+                <td class="px-gutter-lg py-4"><span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-1 rounded-full bg-secondary-container text-on-secondary-container text-label-sm">Verified &amp; Closed</span></td>
+                <td class="px-gutter-lg py-4 text-right"><a href="../scms-complaint-detail/SCMSComplaintDetail.html" class="font-label text-label-lg text-primary hover:underline">Open</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    </div>
+
+    <!-- Shared Footer -->
+    <footer class="border-t border-outline-variant bg-surface-container-lowest">
+      <div class="max-w-6xl mx-auto px-gutter-lg py-gutter-md flex flex-col sm:flex-row items-center justify-between gap-gutter-sm">
+        <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">
+          CINEC Campus — Millennium Drive, IT Park, Malabe
+        </span>
+        <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">
+          Smart Complaint Management System (SCMS)
+        </span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var tabs = document.querySelectorAll('.queue-tab');
+      var rows = document.querySelectorAll('.queue-row');
+      var search = document.getElementById('queue-search');
+      var currentFilter = 'all';
+
+      function applyFilters() {
+        var q = search.value.trim().toLowerCase();
+        rows.forEach(function (row) {
+          var prio = row.getAttribute('data-priority');
+          var status = row.getAttribute('data-status');
+          var text = row.textContent.toLowerCase();
+          var matchesFilter = currentFilter === 'all' || prio === currentFilter || status === currentFilter;
+          var matchesSearch = !q || text.indexOf(q) !== -1;
+          row.classList.toggle('hidden', !(matchesFilter && matchesSearch));
+        });
+      }
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          currentFilter = tab.getAttribute('data-filter');
+          tabs.forEach(function (t) {
+            var selected = t === tab;
+            t.setAttribute('aria-selected', selected ? 'true' : 'false');
+            if (selected) {
+              t.classList.add('bg-surface-container-lowest', 'text-primary', 'border', 'border-outline-variant');
+              t.classList.remove('text-on-surface-variant');
+            } else {
+              t.classList.remove('bg-surface-container-lowest', 'text-primary', 'border', 'border-outline-variant');
+              t.classList.add('text-on-surface-variant');
+            }
+          });
+          applyFilters();
+        });
+      });
+
+      search.addEventListener('input', applyFilters);
+
+      rows.forEach(function (row) {
+        row.classList.add('cursor-pointer');
+        row.addEventListener('click', function (e) {
+          if (e.target.closest('a')) return;
+          window.location.href = '../scms-complaint-detail/SCMSComplaintDetail.html';
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

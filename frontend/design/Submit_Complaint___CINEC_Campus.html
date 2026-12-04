@@ -1,0 +1,342 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Submit Complaint — CINEC Campus</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="0ab917d7a73a15fe===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#006194',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#007BB9',
+        'on-primary-container': '#FAFCFF',
+        'secondary': '#43617C',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#CCE5FF',
+        'on-secondary-container': '#003351',
+        'accent': '#D97706',
+        'on-accent': '#2A2A2A',
+        'accent-container': '#FEF3C7',
+        'on-accent-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#F4F9FF',
+        'on-background': '#181C20',
+        'surface': '#F4F9FF',
+        'on-surface': '#181C20',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#EBF3FE',
+        'surface-container': '#E2ECF9',
+        'surface-container-high': '#D8E5F5',
+        'surface-variant': '#CFE0F4',
+        'on-surface-variant': '#3F4850',
+        'outline': '#575F68',
+        'outline-variant': '#B9CBE0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Hanken Grotesk"', 'sans-serif'],
+        'headline': ['"Hanken Grotesk"', 'sans-serif'],
+        'title': ['"Hanken Grotesk"', 'sans-serif'],
+        'body': ['"Outfit"', 'sans-serif'],
+        'label': ['"Outfit"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@600;700&amp;family=Outfit:wght@400;500;600&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col justify-between">
+    <!-- Shared App Shell Header -->
+    <header class="bg-surface-container-lowest border-b border-outline-variant sticky top-0 z-20">
+      <div class="max-w-6xl mx-auto px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-10 h-10 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">school</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface leading-tight">CINEC Campus</span>
+            <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Smart Complaint Management System</span>
+          </div>
+        </div>
+
+        <nav aria-label="Primary navigation" class="flex items-center gap-gutter-xs">
+          <a href="../scms-dashboard/SCMSDashboard.html" class="px-gutter-md py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg" class="text-label-lg">Dashboard</span>
+          </a>
+          <a href="../scms-submit-complaint/SCMSSubmitComplaint.html" aria-current="page" class="px-gutter-md py-2 rounded bg-secondary-container text-on-secondary-container font-label">
+            <span data-design-text-token="label-lg" class="text-label-lg">Submit Complaint</span>
+          </a>
+          <a href="../scms-complaint-detail/SCMSComplaintDetail.html" class="px-gutter-md py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg" class="text-label-lg">Track Complaint</span>
+          </a>
+          <a href="../scms-department-queue/SCMSDepartmentQueue.html" class="px-gutter-md py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg" class="text-label-lg">Department Queue</span>
+          </a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded bg-surface-container-low border border-outline-variant">
+            <div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
+              <span data-design-text-token="label-sm" class="text-label-sm">NP</span>
+            </div>
+            <div class="hidden md:flex flex-col">
+              <span data-design-text-token="label-sm" class="text-label-sm text-on-surface leading-tight">N. P. Chandrarathna</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant leading-tight">B004/0015</span>
+            </div>
+          </div>
+          <a href="../scms-login/SCMSLogin.html" aria-label="Sign out" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="inline-flex items-center justify-center w-9 h-9 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">logout</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content with Subtle Campus Photo Backdrop -->
+    <div class="relative flex-1 flex flex-col overflow-hidden">
+      <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAuM9C30gddgsOG0fhPa8BVIGdjTFKv90h1JveYPYbZcmJbKrQXJJC4scfGwPOni0851pYr4EbHjXPEATFWRbhL9H8dMonjjxAChaop1mlYKxDvvAz2YfluP6PFi3_Z6bCEd60CB7rkBt_m9bgcO2BboaIgx-CFH0PmeIuw-2tGiVucy5dOxpEsRfBgTablNx6gwOQCUnp8sbe3tbO-9HNTwnozp2A4Z2ubSegUAf4lEYBhKtBaVOonTw" alt class="w-full h-full object-cover opacity-20" data-stitch-original-src="25ddc3ff49c53954===../../images/cinec_bg_campus.jpg">
+        <div class="absolute inset-0 bg-surface/80"></div>
+      </div>
+    <main class="relative z-10 flex-1 max-w-6xl w-full mx-auto px-gutter-lg py-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-xs">
+        <a href="../scms-dashboard/SCMSDashboard.html" class="inline-flex items-center gap-gutter-xs text-primary font-label self-start hover:underline">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-sm" class="text-label-sm">Back to Dashboard</span>
+        </a>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Submit a Campus Complaint</h1>
+        <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant">
+          Describe the issue clearly. SCMS automatically categorizes, prioritizes, and routes your complaint to the right CINEC department.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+        <!-- Left: Complaint Form -->
+        <section class="lg:col-span-8 rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-xl">
+          <form id="complaint-form" class="flex flex-col gap-gutter-md" novalidate>
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Complaint Title</span>
+              <input id="complaint-title" type="text" required placeholder="e.g. Lab 04 network switch disconnected before lecture" class="w-full px-gutter-md py-2.5 rounded bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Keep it short and specific so the smart router detects urgency accurately</span>
+            </label>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <label data-component-id="select-native" data-component-type="select" data-component-variant="native" class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Campus Location</span>
+                <select id="complaint-location" required class="w-full px-gutter-md py-2.5 rounded bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change ease-state-change">
+                  <option value disabled selected data-design-text-token="body-md">Select location</option>
+                  <option value="it-lab" data-design-text-token="body-md">IT Block &amp; Computer Labs</option>
+                  <option value="library" data-design-text-token="body-md">Main Library</option>
+                  <option value="engineering" data-design-text-token="body-md">Engineering Workshops</option>
+                  <option value="auditorium" data-design-text-token="body-md">Auditorium &amp; Lecture Halls</option>
+                  <option value="cafeteria" data-design-text-token="body-md">Cafeteria &amp; Common Areas</option>
+                </select>
+              </label>
+
+              <label data-component-id="select-native-urgency" data-component-type="select" data-component-variant="native" class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Impact Level</span>
+                <select id="complaint-impact" class="w-full px-gutter-md py-2.5 rounded bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change ease-state-change">
+                  <option value="blocking" data-design-text-token="body-md">Blocking classes or exams</option>
+                  <option value="disruptive" selected data-design-text-token="body-md">Disruptive to daily study</option>
+                  <option value="minor" data-design-text-token="body-md">Minor facility improvement</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Detailed Description</span>
+              <textarea id="complaint-desc" rows="4" required placeholder="Describe what happened, when it started, and any room or equipment IDs..." class="w-full px-gutter-md py-2.5 rounded bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change ease-state-change"></textarea>
+            </label>
+
+            <!-- Evidence Upload Box -->
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Supporting Photo or Document (Optional)</span>
+              <div class="rounded bg-surface-container-low border border-dashed border-outline-variant p-gutter-lg flex flex-col items-center justify-center gap-gutter-xs text-center">
+                <span class="material-symbols-outlined text-primary text-headline-md" aria-hidden="true">upload_file</span>
+                <span data-design-text-token="body-md" class="text-body-md text-on-surface">Drop a photo or screenshot here, or browse files</span>
+                <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">PNG, JPG, or PDF up to 10 MB</span>
+              </div>
+            </div>
+
+            <div id="submit-feedback" role="status" class="hidden rounded bg-secondary-container text-on-secondary-container px-gutter-md py-gutter-sm border border-outline-variant flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-body-lg shrink-0" aria-hidden="true">check_circle</span>
+              <span id="submit-feedback-text" data-design-text-token="body-md" class="text-body-md"></span>
+            </div>
+
+            <div class="flex items-center justify-end gap-gutter-md pt-gutter-sm border-t border-outline-variant">
+              <a href="../scms-dashboard/SCMSDashboard.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center px-gutter-lg py-3 rounded bg-surface-container-lowest text-primary border border-outline-variant font-label hover:bg-surface-container-low transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-lg" class="text-label-lg">Cancel</span>
+              </a>
+              <button type="submit" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-primary text-on-primary font-label hover:bg-primary-container transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-body-lg" aria-hidden="true">send</span>
+                <span data-design-text-token="label-lg" class="text-label-lg">Submit Complaint</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Right: Live Smart Auto-Routing Preview -->
+        <aside class="lg:col-span-4 flex flex-col gap-gutter-md">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-accent text-body-lg" aria-hidden="true">auto_awesome</span>
+              <h2 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Smart Routing Preview</h2>
+            </div>
+            <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">
+              SCMS analyzes your title and location to classify and assign your ticket automatically.
+            </p>
+
+            <div class="flex flex-col gap-gutter-sm pt-gutter-xs border-t border-outline-variant">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Detected Category</span>
+                <span id="preview-category" data-design-text-token="label-sm" class="text-label-sm text-on-surface bg-surface-container-low px-gutter-sm py-1 rounded-full border border-outline-variant">IT &amp; Lab Equipment</span>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Priority Level</span>
+                <span id="preview-priority" data-design-text-token="label-sm" class="text-label-sm bg-accent-container text-on-accent-container px-gutter-sm py-1 rounded-full">Medium</span>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Assigned Dept</span>
+                <span id="preview-dept" data-design-text-token="label-sm" class="text-label-sm text-primary">IT Services</span>
+              </div>
+            </div>
+          </article>
+
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col gap-gutter-xs">
+            <h3 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">What happens next?</h3>
+            <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">
+              Once submitted, you receive a tracking ID and real-time updates. Tickets close only after you verify the resolution.
+            </p>
+          </article>
+        </aside>
+      </div>
+    </main>
+    </div>
+
+    <!-- Shared Footer -->
+    <footer class="border-t border-outline-variant bg-surface-container-lowest">
+      <div class="max-w-6xl mx-auto px-gutter-lg py-gutter-md flex flex-col sm:flex-row items-center justify-between gap-gutter-sm">
+        <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">
+          CINEC Campus — Millennium Drive, IT Park, Malabe
+        </span>
+        <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">
+          Smart Complaint Management System (SCMS)
+        </span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var loc = document.getElementById('complaint-location');
+      var impact = document.getElementById('complaint-impact');
+      var catEl = document.getElementById('preview-category');
+      var prioEl = document.getElementById('preview-priority');
+      var deptEl = document.getElementById('preview-dept');
+
+      var locMap = {
+        'it-lab': { cat: 'IT & Lab Equipment', dept: 'IT Services' },
+        'library': { cat: 'Library & Study Space', dept: 'Library Operations' },
+        'engineering': { cat: 'Workshop & Safety', dept: 'Engineering Maintenance' },
+        'auditorium': { cat: 'AV & Lecture Halls', dept: 'Facilities & AV Unit' },
+        'cafeteria': { cat: 'Campus Amenities', dept: 'Facilities & Maintenance' }
+      };
+
+      function updatePreview() {
+        var l = locMap[loc.value] || { cat: 'IT & Lab Equipment', dept: 'IT Services' };
+        catEl.textContent = l.cat;
+        deptEl.textContent = l.dept;
+
+        prioEl.className = 'text-label-sm px-gutter-sm py-1 rounded-full';
+        if (impact.value === 'blocking') {
+          prioEl.textContent = 'High';
+          prioEl.classList.add('bg-error-container', 'text-on-error-container');
+        } else if (impact.value === 'minor') {
+          prioEl.textContent = 'Low';
+          prioEl.classList.add('bg-surface-container', 'text-on-surface-variant');
+        } else {
+          prioEl.textContent = 'Medium';
+          prioEl.classList.add('bg-accent-container', 'text-on-accent-container');
+        }
+      }
+
+      loc.addEventListener('change', updatePreview);
+      impact.addEventListener('change', updatePreview);
+
+      var form = document.getElementById('complaint-form');
+      var feedback = document.getElementById('submit-feedback');
+      var feedbackText = document.getElementById('submit-feedback-text');
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var title = document.getElementById('complaint-title').value.trim();
+        var desc = document.getElementById('complaint-desc').value.trim();
+        if (!title || !desc) {
+          feedback.classList.remove('hidden', 'bg-secondary-container', 'text-on-secondary-container');
+          feedback.classList.add('bg-error-container', 'text-on-error-container');
+          feedbackText.textContent = 'Please enter a complaint title and description.';
+          return;
+        }
+        feedback.classList.remove('hidden', 'bg-error-container', 'text-on-error-container');
+        feedback.classList.add('bg-secondary-container', 'text-on-secondary-container');
+        feedbackText.textContent = 'Complaint SCMS-2026-0143 submitted and auto-assigned to ' + deptEl.textContent + '. Opening tracker...';
+        setTimeout(function () {
+          window.location.href = '../scms-complaint-detail/SCMSComplaintDetail.html';
+        }, 600);
+      });
+    })();
+  </script>
+
+
+</body></html>

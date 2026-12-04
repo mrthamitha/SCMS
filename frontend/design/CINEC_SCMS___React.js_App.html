@@ -1,0 +1,1096 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CINEC SCMS — React.js Interactive App</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="0ab917d7a73a15fe===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#006194',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#007BB9',
+        'on-primary-container': '#FAFCFF',
+        'secondary': '#43617C',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#CCE5FF',
+        'on-secondary-container': '#003351',
+        'accent': '#D97706',
+        'on-accent': '#2A2A2A',
+        'accent-container': '#FEF3C7',
+        'on-accent-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#F4F9FF',
+        'on-background': '#181C20',
+        'surface': '#F4F9FF',
+        'on-surface': '#181C20',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#EBF3FE',
+        'surface-container': '#E2ECF9',
+        'surface-container-high': '#D8E5F5',
+        'surface-variant': '#CFE0F4',
+        'on-surface-variant': '#3F4850',
+        'outline': '#575F68',
+        'outline-variant': '#B9CBE0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Hanken Grotesk"', 'sans-serif'],
+        'headline': ['"Hanken Grotesk"', 'sans-serif'],
+        'title': ['"Hanken Grotesk"', 'sans-serif'],
+        'body': ['"Outfit"', 'sans-serif'],
+        'label': ['"Outfit"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@600;700&amp;family=Outfit:wght@400;500;600&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div id="root"></div>
+
+  <script type="text/babel" data-stitch-original-script="25ddc3ff49c53954===../../images/cinec_bg_campus.jpg|||8fc6fa95dd02f6e6===../../images/cinec_campus_hub.jpg|||25ddc3ff49c53954===../../images/cinec_bg_campus.jpg|||8fc6fa95dd02f6e6===../../images/cinec_campus_hub.jpg|||ee19c2453bac64b7===../../images/lab_hdmi_evidence.jpg|||25ddc3ff49c53954===../../images/cinec_bg_campus.jpg">
+    const { useState, useMemo } = React;
+
+    const INITIAL_COMPLAINTS = [
+      {
+        id: 'SCMS-2026-0142',
+        title: 'Projector & HDMI port failure in IT Lab 04',
+        description: 'Projector displays "No Signal" when connected to podium HDMI port in IT Lab 04.',
+        location: 'IT Lab 04, Malabe',
+        category: 'IT & Lab Equipment',
+        department: 'IT Services',
+        priority: 'High',
+        status: 'Verify Fix',
+        submittedAt: 'Dec 02, 2026',
+        reporter: 'N. P. Chandrarathna (B004/0015)',
+        assignedStaff: 'K. Perera',
+        resolutionNote: 'Replaced faulty wall HDMI coupler in IT Lab 04 and tested projector output with laptop.',
+        hasEvidence: true,
+        timeline: [
+          { icon: 'engineering', title: 'Marked as Resolved by IT Services', detail: 'Wall HDMI coupler replaced and tested before SE2204 afternoon lab session.', time: 'Dec 03, 2026 • 14:20' },
+          { icon: 'assignment_ind', title: 'Auto-assigned to IT Services (High Priority)', detail: 'SCMS classified under IT & Lab Equipment based on lab location and lecture impact.', time: 'Dec 02, 2026 • 09:15' },
+          { icon: 'note_add', title: 'Submitted by N. P. Chandrarathna', detail: 'Projector displays "No Signal" when connected to podium HDMI port in IT Lab 04.', time: 'Dec 02, 2026 • 09:14' }
+        ]
+      },
+      {
+        id: 'SCMS-2026-0139',
+        title: 'Air conditioning leak near Library Level 2',
+        description: 'Water dripping from AC vent above quiet study tables on Library Level 2.',
+        location: 'Main Library, Level 2',
+        category: 'Facilities',
+        department: 'Facilities & Maintenance',
+        priority: 'Medium',
+        status: 'In Progress',
+        submittedAt: 'Nov 30, 2026',
+        reporter: 'D. H. N. Weerakoon (B004/0044)',
+        assignedStaff: 'S. Jayawardena',
+        resolutionNote: '',
+        hasEvidence: false,
+        timeline: [
+          { icon: 'assignment_ind', title: 'Assigned to Facilities & Maintenance', detail: 'Technician scheduled to clear condensate drain line.', time: 'Nov 30, 2026 • 11:05' },
+          { icon: 'note_add', title: 'Submitted by D. H. N. Weerakoon', detail: 'Water dripping from AC vent above quiet study tables.', time: 'Nov 30, 2026 • 10:42' }
+        ]
+      },
+      {
+        id: 'SCMS-2026-0134',
+        title: 'SE2204 module enrollment sync error on LMS',
+        description: 'Batch 004 students are unable to view SE2204 assignment submission link on LMS.',
+        location: 'Academic LMS Portal',
+        category: 'Academic Systems',
+        department: 'Academic Affairs',
+        priority: 'High',
+        status: 'Assigned',
+        submittedAt: 'Nov 28, 2026',
+        reporter: 'W. T. D. Rajarathna (B004/0023)',
+        assignedStaff: 'M. Fernando',
+        resolutionNote: '',
+        hasEvidence: false,
+        timeline: [
+          { icon: 'assignment_ind', title: 'Auto-assigned to Academic Affairs (High Priority)', detail: 'Flagged as High Priority due to upcoming assignment deadline.', time: 'Nov 28, 2026 • 16:10' }
+        ]
+      },
+      {
+        id: 'SCMS-2026-0128',
+        title: 'Cafeteria seating area lighting replacement',
+        description: 'Two LED ceiling panels flickering near the east entrance of the main cafeteria.',
+        location: 'Main Cafeteria',
+        category: 'Facilities',
+        department: 'Facilities & Maintenance',
+        priority: 'Low',
+        status: 'Verified & Closed',
+        submittedAt: 'Nov 21, 2026',
+        reporter: 'K. C. P. Dewmini (B004/0059)',
+        assignedStaff: 'R. Silva',
+        resolutionNote: 'Replaced both LED driver units and verified illumination.',
+        hasEvidence: false,
+        timeline: [
+          { icon: 'verified', title: 'Verified & Closed by Reporter', detail: 'Confirmed lighting is working properly.', time: 'Nov 22, 2026 • 09:30' }
+        ]
+      }
+    ];
+
+    function PriorityBadge({ priority }) {
+      const cls = priority === 'High'
+        ? 'bg-error-container text-on-error-container'
+        : priority === 'Medium'
+          ? 'bg-accent-container text-on-accent-container'
+          : 'bg-surface-container text-on-surface-variant';
+      return (
+        <span data-design-text-token="label-sm" className={`inline-flex items-center px-gutter-sm py-1 rounded-full text-label-sm ${cls}`}>
+          {priority}
+        </span>
+      );
+    }
+
+    function StatusBadge({ status }) {
+      const cls = status === 'Verify Fix'
+        ? 'bg-accent-container text-on-accent-container'
+        : status === 'Reopened'
+          ? 'bg-error-container text-on-error-container'
+          : (status === 'In Progress' || status === 'Verified & Closed')
+            ? 'bg-secondary-container text-on-secondary-container'
+            : 'bg-surface-container text-on-surface-variant';
+      return (
+        <span data-design-text-token="label-sm" className={`inline-flex items-center px-gutter-sm py-1 rounded-full text-label-sm ${cls}`}>
+          {status}
+        </span>
+      );
+    }
+
+    function AuthHeader({ mode, onNavigate }) {
+      return (
+        <header className="bg-surface-container-lowest border-b border-outline-variant">
+          <div className="max-w-6xl mx-auto px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div className="flex items-center gap-gutter-sm">
+              <div className="w-10 h-10 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+                <span className="material-symbols-outlined text-headline-md" aria-hidden="true">school</span>
+              </div>
+              <div className="flex flex-col">
+                <span data-design-text-token="title-md" className="font-headline text-title-md text-on-surface leading-tight">CINEC Campus</span>
+                <span data-design-text-token="body-sm" className="text-body-sm text-on-surface-variant">Smart Complaint Management System</span>
+              </div>
+            </div>
+            <nav aria-label="Portal navigation" className="flex items-center gap-gutter-md">
+              <span data-design-text-token="body-md" className="text-body-md text-on-surface-variant hidden sm:inline">
+                {mode === 'login' ? 'New to SCMS?' : 'Already registered?'}
+              </span>
+              <button
+                type="button"
+                onClick={() => onNavigate(mode === 'login' ? 'register' : 'login')}
+                className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-2 rounded bg-surface-container-lowest text-primary border border-outline-variant font-label hover:bg-surface-container-low transition-colors duration-state-change ease-state-change"
+              >
+                <span data-design-text-token="label-lg" className="text-label-lg">
+                  {mode === 'login' ? 'Register account' : 'Sign in'}
+                </span>
+              </button>
+            </nav>
+          </div>
+        </header>
+      );
+    }
+
+    function AppHeader({ route, user, onNavigate, onLogout }) {
+      const navItems = [
+        { id: 'dashboard', label: 'Dashboard' },
+        { id: 'submit', label: 'Submit Complaint' },
+        { id: 'detail', label: 'Track Complaint' },
+        { id: 'queue', label: 'Department Queue' }
+      ];
+      return (
+        <header className="bg-surface-container-lowest border-b border-outline-variant sticky top-0 z-20">
+          <div className="max-w-6xl mx-auto px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+            <button type="button" onClick={() => onNavigate('dashboard')} className="flex items-center gap-gutter-sm text-left">
+              <div className="w-10 h-10 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+                <span className="material-symbols-outlined text-headline-md" aria-hidden="true">school</span>
+              </div>
+              <div className="flex flex-col">
+                <span data-design-text-token="title-md" className="font-headline text-title-md text-on-surface leading-tight">CINEC Campus</span>
+                <span data-design-text-token="body-sm" className="text-body-sm text-on-surface-variant">Smart Complaint Management System</span>
+              </div>
+            </button>
+
+            <nav aria-label="Primary navigation" className="flex items-center gap-gutter-xs">
+              {navItems.map(item => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onNavigate(item.id)}
+                  className={`px-gutter-md py-2 rounded font-label transition-colors duration-state-change ease-state-change ${
+                    route === item.id
+                      ? 'bg-secondary-container text-on-secondary-container'
+                      : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'
+                  }`}
+                >
+                  <span data-design-text-token="label-lg" className="text-label-lg">{item.label}</span>
+                </button>
+              ))}
+            </nav>
+
+            <div className="flex items-center gap-gutter-sm">
+              <div className="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded bg-surface-container-low border border-outline-variant">
+                <div className="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
+                  <span data-design-text-token="label-sm" className="text-label-sm">NP</span>
+                </div>
+                <div className="hidden md:flex flex-col">
+                  <span data-design-text-token="label-sm" className="text-label-sm text-on-surface leading-tight">{user.name}</span>
+                  <span data-design-text-token="mono-sm" className="font-mono text-mono-sm text-on-surface-variant leading-tight">{user.shortId}</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={onLogout}
+                aria-label="Sign out"
+                className="inline-flex items-center justify-center w-9 h-9 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change ease-state-change"
+              >
+                <span className="material-symbols-outlined text-body-lg" aria-hidden="true">logout</span>
+              </button>
+            </div>
+          </div>
+        </header>
+      );
+    }
+
+    function Footer() {
+      return (
+        <footer className="border-t border-outline-variant bg-surface-container-lowest relative z-10">
+          <div className="max-w-6xl mx-auto px-gutter-lg py-gutter-md flex flex-col sm:flex-row items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="body-sm" className="text-body-sm text-on-surface-variant">
+              CINEC Campus — Millennium Drive, IT Park, Malabe
+            </span>
+            <span data-design-text-token="body-sm" className="text-body-sm text-on-surface-variant">
+              Smart Complaint Management System (SCMS) • React.js
+            </span>
+          </div>
+        </footer>
+      );
+    }
+
+    function LoginPage({ onNavigate, onLogin }) {
+      const [role, setRole] = useState('student');
+      const [identifier, setIdentifier] = useState('');
+      const [password, setPassword] = useState('');
+      const [showPw, setShowPw] = useState(false);
+      const [error, setError] = useState('');
+
+      const roleMeta = {
+        student: { label: 'CINEC Registration No. or Email', placeholder: 'OTH/IT/IT_IFLS_001/B004/0015 or student@cinec.edu' },
+        staff: { label: 'Staff ID or CINEC Email', placeholder: 'EMP/IT/0241 or lecturer@cinec.edu' },
+        admin: { label: 'Department Admin Email', placeholder: 'dept.admin@cinec.edu' }
+      }[role];
+
+      function handleSubmit(e) {
+        e.preventDefault();
+        if (!identifier.trim() || !password.trim()) {
+          setError('Please enter both your CINEC identifier and password.');
+          return;
+        }
+        setError('');
+        onLogin(role);
+      }
+
+      return (
+        <main className="relative flex-1 flex items-center justify-center px-gutter-lg py-gutter-xl overflow-hidden">
+          <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAuM9C30gddgsOG0fhPa8BVIGdjTFKv90h1JveYPYbZcmJbKrQXJJC4scfGwPOni0851pYr4EbHjXPEATFWRbhL9H8dMonjjxAChaop1mlYKxDvvAz2YfluP6PFi3_Z6bCEd60CB7rkBt_m9bgcO2BboaIgx-CFH0PmeIuw-2tGiVucy5dOxpEsRfBgTablNx6gwOQCUnp8sbe3tbO-9HNTwnozp2A4Z2ubSegUAf4lEYBhKtBaVOonTw" alt="" className="w-full h-full object-cover opacity-25" />
+            <div className="absolute inset-0 bg-surface/75"></div>
+          </div>
+
+          <div className="relative z-10 w-full max-w-5xl rounded-md bg-surface-container-lowest border border-outline-variant overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+            <section className="lg:col-span-7 p-gutter-xl flex flex-col gap-gutter-lg">
+              <div className="flex flex-col gap-gutter-xs">
+                <h1 data-design-text-token="headline-lg" className="font-headline text-headline-lg text-on-surface">Sign in to SCMS</h1>
+                <p data-design-text-token="body-md" className="text-body-md text-on-surface-variant">
+                  Access your CINEC complaint portal to submit issues, view department routing, and track resolutions.
+                </p>
+              </div>
+
+              <div role="tablist" aria-label="User role" className="grid grid-cols-3 gap-gutter-xs p-1 rounded bg-surface-container-low border border-outline-variant">
+                {['student', 'staff', 'admin'].map(r => (
+                  <button
+                    key={r}
+                    type="button"
+                    role="tab"
+                    aria-selected={role === r}
+                    onClick={() => setRole(r)}
+                    className={`px-gutter-md py-2 rounded-sm font-label capitalize transition-colors duration-state-change ease-state-change ${
+                      role === r
+                        ? 'bg-surface-container-lowest text-primary border border-outline-variant'
+                        : 'text-on-surface-variant hover:text-on-surface'
+                    }`}
+                  >
+                    <span data-design-text-token="label-lg" className="text-label-lg">{r}</span>
+                  </button>
+                ))}
+              </div>
+
+              <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-md" noValidate>
+                <label className="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-lg" className="font-label text-label-lg text-on-surface">{roleMeta.label}</span>
+                  <div className="relative flex items-center">
+                    <span className="material-symbols-outlined text-outline text-body-lg absolute left-3 pointer-events-none" aria-hidden="true">badge</span>
+                    <input
+                      type="text"
+                      value={identifier}
+                      onChange={e => setIdentifier(e.target.value)}
+                      placeholder={roleMeta.placeholder}
+                      className="w-full pl-10 pr-gutter-md py-2.5 rounded bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    />
+                  </div>
+                </label>
+
+                <label className="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-lg" className="font-label text-label-lg text-on-surface">Password</span>
+                  <div className="relative flex items-center">
+                    <span className="material-symbols-outlined text-outline text-body-lg absolute left-3 pointer-events-none" aria-hidden="true">lock</span>
+                    <input
+                      type={showPw ? 'text' : 'password'}
+                      value={password}
+                      onChange={e => setPassword(e.target.value)}
+                      placeholder="Enter your password"
+                      className="w-full pl-10 pr-11 py-2.5 rounded bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPw(!showPw)}
+                      aria-label="Toggle password visibility"
+                      className="absolute right-1.5 inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:bg-surface-container-low"
+                    >
+                      <span className="material-symbols-outlined text-body-lg" aria-hidden="true">{showPw ? 'visibility_off' : 'visibility'}</span>
+                    </button>
+                  </div>
+                </label>
+
+                {error && (
+                  <div role="alert" className="rounded bg-error-container text-on-error-container px-gutter-md py-gutter-sm border border-outline-variant flex items-center gap-gutter-sm">
+                    <span className="material-symbols-outlined text-body-lg shrink-0" aria-hidden="true">error</span>
+                    <span data-design-text-token="body-md" className="text-body-md">{error}</span>
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  className="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-primary text-on-primary font-label hover:bg-primary-container transition-colors duration-state-change ease-state-change"
+                >
+                  <span className="material-symbols-outlined text-body-lg" aria-hidden="true">login</span>
+                  <span data-design-text-token="label-lg" className="text-label-lg">Sign in to SCMS</span>
+                </button>
+
+                <p data-design-text-token="body-md" className="text-body-md text-on-surface-variant text-center">
+                  First time using the complaint portal?{' '}
+                  <button type="button" onClick={() => onNavigate('register')} className="font-label text-primary hover:underline">
+                    Create an SCMS account
+                  </button>
+                </p>
+              </form>
+            </section>
+
+            <aside className="lg:col-span-5 bg-surface-container-low border-t lg:border-t-0 lg:border-l border-outline-variant p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+              <div className="flex flex-col gap-gutter-md">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCdCUxfRPMM-P66ruTuHoYHESo-ytbKjW2R909m-dgPwUgx1lGYvIfwKQH915xPosUjGt85RmCPsPdrHOaIOJGBUsovjXb976YXbsurK5LaSJsPs4EBBn3mIsbShQ402YrXDUcsFjbjFIwULOe-VwtrTMeIKAkKNtpe4jWdsaaW53jCssFAhVd__ht2-EPQCYjMURvwR3vKzfrSaPLcYybmLT_CfpezzwlopSYJJaSJ4qfPRHAu47pcLP8" alt="CINEC Campus Malabe academic building" className="w-full h-44 object-cover rounded border border-outline-variant" />
+                <div className="flex flex-col gap-gutter-xs">
+                  <div className="inline-flex items-center gap-gutter-xs self-start px-gutter-sm py-1 rounded-full bg-accent-container text-on-accent-container">
+                    <span className="material-symbols-outlined text-body-sm" aria-hidden="true">auto_awesome</span>
+                    <span data-design-text-token="label-sm" className="text-label-sm">Automated Campus Routing</span>
+                  </div>
+                  <h2 data-design-text-token="headline-md" className="font-headline text-headline-md text-on-surface">Faster, transparent resolution at CINEC</h2>
+                  <p data-design-text-token="body-md" className="text-body-md text-on-surface-variant">
+                    Every complaint is automatically categorized, prioritized, and tracked until verified.
+                  </p>
+                </div>
+              </div>
+              <article className="rounded bg-surface-container-lowest border border-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+                <div className="flex items-center gap-gutter-sm">
+                  <span className="material-symbols-outlined text-primary text-body-lg" aria-hidden="true">support_agent</span>
+                  <h3 data-design-text-token="title-md" className="font-headline text-title-md text-on-surface">Malabe IT Helpdesk</h3>
+                </div>
+                <p data-design-text-token="body-sm" className="text-body-sm text-on-surface-variant">
+                  Reach us at <span className="font-mono text-mono-sm text-primary">scms-support@cinec.edu</span>
+                </p>
+              </article>
+            </aside>
+          </div>
+        </main>
+      );
+    }
+
+    function RegisterPage({ onNavigate, onRegister }) {
+      const [role, setRole] = useState('student');
+      const [name, setName] = useState('');
+      const [regId, setRegId] = useState('');
+      const [email, setEmail] = useState('');
+      const [faculty, setFaculty] = useState('computing');
+      const [password, setPassword] = useState('');
+      const [error, setError] = useState('');
+
+      function handleSubmit(e) {
+        e.preventDefault();
+        if (!name.trim() || !regId.trim() || !email.trim() || !password.trim()) {
+          setError('Please complete all required CINEC registration fields.');
+          return;
+        }
+        setError('');
+        onRegister({ name, regId, role, faculty });
+      }
+
+      return (
+        <main className="relative flex-1 flex items-center justify-center px-gutter-lg py-gutter-xl overflow-hidden">
+          <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAuM9C30gddgsOG0fhPa8BVIGdjTFKv90h1JveYPYbZcmJbKrQXJJC4scfGwPOni0851pYr4EbHjXPEATFWRbhL9H8dMonjjxAChaop1mlYKxDvvAz2YfluP6PFi3_Z6bCEd60CB7rkBt_m9bgcO2BboaIgx-CFH0PmeIuw-2tGiVucy5dOxpEsRfBgTablNx6gwOQCUnp8sbe3tbO-9HNTwnozp2A4Z2ubSegUAf4lEYBhKtBaVOonTw" alt="" className="w-full h-full object-cover opacity-25" />
+            <div className="absolute inset-0 bg-surface/75"></div>
+          </div>
+
+          <div className="relative z-10 w-full max-w-5xl rounded-md bg-surface-container-lowest border border-outline-variant overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+            <section className="lg:col-span-7 p-gutter-xl flex flex-col gap-gutter-lg">
+              <div className="flex flex-col gap-gutter-xs">
+                <h1 data-design-text-token="headline-lg" className="font-headline text-headline-lg text-on-surface">Create SCMS account</h1>
+                <p data-design-text-token="body-md" className="text-body-md text-on-surface-variant">
+                  Register with your CINEC Campus details so complaints route directly to the right faculty or department.
+                </p>
+              </div>
+
+              <div role="tablist" aria-label="Account type" className="grid grid-cols-2 gap-gutter-xs p-1 rounded bg-surface-container-low border border-outline-variant">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={role === 'student'}
+                  onClick={() => setRole('student')}
+                  className={`inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-2 rounded-sm font-label ${
+                    role === 'student' ? 'bg-surface-container-lowest text-primary border border-outline-variant' : 'text-on-surface-variant'
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-body-lg" aria-hidden="true">school</span>
+                  <span data-design-text-token="label-lg" className="text-label-lg">Student</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={role === 'staff'}
+                  onClick={() => setRole('staff')}
+                  className={`inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-2 rounded-sm font-label ${
+                    role === 'staff' ? 'bg-surface-container-lowest text-primary border border-outline-variant' : 'text-on-surface-variant'
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-body-lg" aria-hidden="true">badge</span>
+                  <span data-design-text-token="label-lg" className="text-label-lg">Staff / Lecturer</span>
+                </button>
+              </div>
+
+              <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-md" noValidate>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                  <label className="flex flex-col gap-gutter-xs">
+                    <span data-design-text-token="label-lg" className="font-label text-label-lg text-on-surface">Full name</span>
+                    <input type="text" value={name} onChange={e => setName(e.target.value)} placeholder="e.g. N. P. Chandrarathna" className="w-full px-gutter-md py-2.5 rounded bg-surface-container-lowest border border-outline-variant text-body-md" />
+                  </label>
+                  <label className="flex flex-col gap-gutter-xs">
+                    <span data-design-text-token="label-lg" className="font-label text-label-lg text-on-surface">{role === 'staff' ? 'Staff Employee ID' : 'CINEC Registration No.'}</span>
+                    <input type="text" value={regId} onChange={e => setRegId(e.target.value)} placeholder={role === 'staff' ? 'EMP/IT/0241' : 'OTH/IT/IT_IFLS_001/B004/0015'} className="w-full px-gutter-md py-2.5 rounded bg-surface-container-lowest border border-outline-variant font-mono text-mono-sm" />
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                  <label className="flex flex-col gap-gutter-xs">
+                    <span data-design-text-token="label-lg" className="font-label text-label-lg text-on-surface">CINEC Email</span>
+                    <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="student@cinec.edu" className="w-full px-gutter-md py-2.5 rounded bg-surface-container-lowest border border-outline-variant text-body-md" />
+                  </label>
+                  <label className="flex flex-col gap-gutter-xs">
+                    <span data-design-text-token="label-lg" className="font-label text-label-lg text-on-surface">Faculty / Department</span>
+                    <select value={faculty} onChange={e => setFaculty(e.target.value)} className="w-full px-gutter-md py-2.5 rounded bg-surface-container-lowest border border-outline-variant text-body-md">
+                      <option value="computing">Faculty of Computing</option>
+                      <option value="engineering">Faculty of Engineering &amp; Technology</option>
+                      <option value="maritime">Faculty of Maritime Sciences</option>
+                      <option value="management">Faculty of Management &amp; Social Sciences</option>
+                    </select>
+                  </label>
+                </div>
+
+                <label className="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-lg" className="font-label text-label-lg text-on-surface">Password</span>
+                  <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Minimum 8 characters" className="w-full px-gutter-md py-2.5 rounded bg-surface-container-lowest border border-outline-variant text-body-md" />
+                </label>
+
+                {error && (
+                  <div role="alert" className="rounded bg-error-container text-on-error-container px-gutter-md py-gutter-sm border border-outline-variant flex items-center gap-gutter-sm">
+                    <span className="material-symbols-outlined text-body-lg shrink-0" aria-hidden="true">error</span>
+                    <span data-design-text-token="body-md" className="text-body-md">{error}</span>
+                  </div>
+                )}
+
+                <button type="submit" className="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-primary text-on-primary font-label hover:bg-primary-container transition-colors">
+                  <span className="material-symbols-outlined text-body-lg" aria-hidden="true">person_add</span>
+                  <span data-design-text-token="label-lg" className="text-label-lg">Create SCMS account</span>
+                </button>
+
+                <p data-design-text-token="body-md" className="text-body-md text-on-surface-variant text-center">
+                  Already have an SCMS account?{' '}
+                  <button type="button" onClick={() => onNavigate('login')} className="font-label text-primary hover:underline">Sign in here</button>
+                </p>
+              </form>
+            </section>
+
+            <aside className="lg:col-span-5 bg-surface-container-low border-t lg:border-t-0 lg:border-l border-outline-variant p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+              <div className="flex flex-col gap-gutter-md">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCdCUxfRPMM-P66ruTuHoYHESo-ytbKjW2R909m-dgPwUgx1lGYvIfwKQH915xPosUjGt85RmCPsPdrHOaIOJGBUsovjXb976YXbsurK5LaSJsPs4EBBn3mIsbShQ402YrXDUcsFjbjFIwULOe-VwtrTMeIKAkKNtpe4jWdsaaW53jCssFAhVd__ht2-EPQCYjMURvwR3vKzfrSaPLcYybmLT_CfpezzwlopSYJJaSJ4qfPRHAu47pcLP8" alt="CINEC Campus Malabe academic building" className="w-full h-44 object-cover rounded border border-outline-variant" />
+                <h2 data-design-text-token="headline-md" className="font-headline text-headline-md text-on-surface">Why your faculty &amp; ID matter</h2>
+                <p data-design-text-token="body-md" className="text-body-md text-on-surface-variant">
+                  Your registration profile lets SCMS route complaints to the right department without manual delays.
+                </p>
+              </div>
+              <article className="rounded bg-surface-container-lowest border border-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+                <div className="flex items-center gap-gutter-sm">
+                  <span className="material-symbols-outlined text-primary text-body-lg" aria-hidden="true">support_agent</span>
+                  <h3 data-design-text-token="title-md" className="font-headline text-title-md text-on-surface">Need Registration Help?</h3>
+                </div>
+                <p data-design-text-token="body-sm" className="text-body-sm text-on-surface-variant">
+                  Email <span className="font-mono text-mono-sm text-primary">scms-support@cinec.edu</span>
+                </p>
+              </article>
+            </aside>
+          </div>
+        </main>
+      );
+    }
+
+    function DashboardPage({ complaints, onNavigate, onSelectComplaint }) {
+      const verifyTarget = complaints.find(c => c.status === 'Verify Fix');
+      const activeCount = complaints.filter(c => c.status !== 'Verified & Closed').length;
+      const verifyCount = complaints.filter(c => c.status === 'Verify Fix').length;
+      const closedCount = complaints.filter(c => c.status === 'Verified & Closed').length;
+
+      return (
+        <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-gutter-lg py-gutter-xl flex flex-col gap-gutter-xl">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+            <div className="flex flex-col gap-gutter-xs">
+              <h1 data-design-text-token="headline-lg" className="font-headline text-headline-lg text-on-surface">Complaint Overview</h1>
+              <p data-design-text-token="body-md" className="text-body-md text-on-surface-variant">
+                Track your submitted campus complaints, automatic department routing, and pending verifications.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('submit')}
+              className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-primary text-on-primary font-label hover:bg-primary-container transition-colors self-start sm:self-auto"
+            >
+              <span className="material-symbols-outlined text-body-lg" aria-hidden="true">add_circle</span>
+              <span data-design-text-token="label-lg" className="text-label-lg">Submit New Complaint</span>
+            </button>
+          </div>
+
+          <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+            <article className="h-full rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+              <div className="flex items-center justify-between"><span className="text-label-sm text-on-surface-variant">Active Complaints</span><span className="material-symbols-outlined text-primary text-body-lg">assignment</span></div>
+              <div className="flex items-center gap-gutter-sm"><span className="font-headline text-display-lg text-on-surface tabular-nums">{activeCount}</span><span className="text-body-sm text-on-surface-variant">in progress</span></div>
+            </article>
+            <article className="h-full rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+              <div className="flex items-center justify-between"><span className="text-label-sm text-on-surface-variant">Pending Verification</span><span className="material-symbols-outlined text-accent text-body-lg">verified</span></div>
+              <div className="flex items-center gap-gutter-sm"><span className="font-headline text-display-lg text-on-surface tabular-nums">{verifyCount}</span><span className="text-body-sm text-on-accent-container bg-accent-container px-gutter-sm py-0.5 rounded-full">Action needed</span></div>
+            </article>
+            <article className="h-full rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+              <div className="flex items-center justify-between"><span className="text-label-sm text-on-surface-variant">Resolved &amp; Closed</span><span className="material-symbols-outlined text-primary text-body-lg">task_alt</span></div>
+              <div className="flex items-center gap-gutter-sm"><span className="font-headline text-display-lg text-on-surface tabular-nums">{closedCount + 7}</span><span className="text-body-sm text-on-surface-variant">this semester</span></div>
+            </article>
+            <article className="h-full rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+              <div className="flex items-center justify-between"><span className="text-label-sm text-on-surface-variant">Avg. Resolution Time</span><span className="material-symbols-outlined text-primary text-body-lg">schedule</span></div>
+              <div className="flex items-center gap-gutter-sm"><span className="font-headline text-display-lg text-on-surface tabular-nums">18h</span><span className="text-body-sm text-on-surface-variant">auto-routed</span></div>
+            </article>
+          </section>
+
+          {verifyTarget && (
+            <section className="rounded-md bg-accent-container border border-outline-variant p-gutter-lg flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+              <div className="flex items-start gap-gutter-md">
+                <span className="material-symbols-outlined text-on-accent-container text-headline-md mt-0.5 shrink-0">fact_check</span>
+                <div className="flex flex-col gap-gutter-xs">
+                  <h2 className="font-headline text-title-md text-on-accent-container">Resolution ready for your verification: {verifyTarget.id}</h2>
+                  <p className="text-body-md text-on-accent-container">{verifyTarget.department} marked "{verifyTarget.title}" as resolved.</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onSelectComplaint(verifyTarget.id)}
+                className="inline-flex items-center justify-center px-gutter-md py-2.5 rounded bg-primary text-on-primary font-label hover:bg-primary-container shrink-0"
+              >
+                <span className="text-label-lg">Verify Resolution</span>
+              </button>
+            </section>
+          )}
+
+          <section className="rounded-md bg-surface-container-lowest border border-outline-variant overflow-hidden">
+            <div className="p-gutter-lg border-b border-outline-variant flex items-center justify-between">
+              <div>
+                <h2 className="font-headline text-headline-md text-on-surface">Recent Complaints</h2>
+                <p className="text-body-sm text-on-surface-variant">Click any row to track live progress or verify resolution</p>
+              </div>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-surface-container-low border-b border-outline-variant">
+                    <th className="px-gutter-lg py-3 text-label-sm text-on-surface-variant">Ticket ID</th>
+                    <th className="px-gutter-lg py-3 text-label-sm text-on-surface-variant">Complaint</th>
+                    <th className="px-gutter-lg py-3 text-label-sm text-on-surface-variant">Category &amp; Dept</th>
+                    <th className="px-gutter-lg py-3 text-label-sm text-on-surface-variant">Priority</th>
+                    <th className="px-gutter-lg py-3 text-label-sm text-on-surface-variant">Status</th>
+                    <th className="px-gutter-lg py-3 text-right text-label-sm text-on-surface-variant">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-outline-variant">
+                  {complaints.map(c => (
+                    <tr key={c.id} onClick={() => onSelectComplaint(c.id)} className="cursor-pointer hover:bg-surface-container-low/60 transition-colors">
+                      <td className="px-gutter-lg py-4 font-mono text-mono-sm text-primary tabular-nums">{c.id}</td>
+                      <td className="px-gutter-lg py-4">
+                        <div className="flex flex-col gap-gutter-xs">
+                          <span className="font-headline text-title-md text-on-surface">{c.title}</span>
+                          <span className="text-body-sm text-on-surface-variant">Submitted {c.submittedAt}</span>
+                        </div>
+                      </td>
+                      <td className="px-gutter-lg py-4">
+                        <div className="flex flex-col gap-gutter-xs">
+                          <span className="text-body-md text-on-surface">{c.category}</span>
+                          <span className="text-body-sm text-on-surface-variant">{c.department}</span>
+                        </div>
+                      </td>
+                      <td className="px-gutter-lg py-4"><PriorityBadge priority={c.priority} /></td>
+                      <td className="px-gutter-lg py-4"><StatusBadge status={c.status} /></td>
+                      <td className="px-gutter-lg py-4 text-right font-label text-label-lg text-primary">Open</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      );
+    }
+
+    function SubmitComplaintPage({ onNavigate, onCreateComplaint }) {
+      const [title, setTitle] = useState('');
+      const [location, setLocation] = useState('it-lab');
+      const [impact, setImpact] = useState('disruptive');
+      const [desc, setDesc] = useState('');
+      const [error, setError] = useState('');
+
+      const locMap = {
+        'it-lab': { cat: 'IT & Lab Equipment', dept: 'IT Services', label: 'IT Block & Computer Labs' },
+        'library': { cat: 'Library & Study Space', dept: 'Library Operations', label: 'Main Library' },
+        'engineering': { cat: 'Workshop & Safety', dept: 'Engineering Maintenance', label: 'Engineering Workshops' },
+        'auditorium': { cat: 'AV & Lecture Halls', dept: 'Facilities & AV Unit', label: 'Auditorium & Lecture Halls' },
+        'cafeteria': { cat: 'Campus Amenities', dept: 'Facilities & Maintenance', label: 'Cafeteria & Common Areas' }
+      };
+      const meta = locMap[location];
+      const priority = impact === 'blocking' ? 'High' : impact === 'minor' ? 'Low' : 'Medium';
+
+      function handleSubmit(e) {
+        e.preventDefault();
+        if (!title.trim() || !desc.trim()) {
+          setError('Please enter a complaint title and description.');
+          return;
+        }
+        onCreateComplaint({
+          title: title.trim(),
+          description: desc.trim(),
+          location: meta.label,
+          category: meta.cat,
+          department: meta.dept,
+          priority
+        });
+      }
+
+      return (
+        <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-gutter-lg py-gutter-xl flex flex-col gap-gutter-lg">
+          <div className="flex flex-col gap-gutter-xs">
+            <button type="button" onClick={() => onNavigate('dashboard')} className="inline-flex items-center gap-gutter-xs text-primary font-label self-start hover:underline">
+              <span className="material-symbols-outlined text-body-md">arrow_back</span>
+              <span className="text-label-sm">Back to Dashboard</span>
+            </button>
+            <h1 className="font-headline text-headline-lg text-on-surface">Submit a Campus Complaint</h1>
+            <p className="text-body-md text-on-surface-variant">SCMS automatically categorizes, prioritizes, and routes your complaint to the right CINEC department.</p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+            <section className="lg:col-span-8 rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-xl">
+              <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-md" noValidate>
+                <label className="flex flex-col gap-gutter-xs">
+                  <span className="font-label text-label-lg text-on-surface">Complaint Title</span>
+                  <input type="text" value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Lab 04 network switch disconnected before lecture" className="w-full px-gutter-md py-2.5 rounded bg-surface-container-lowest border border-outline-variant text-body-md" />
+                </label>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                  <label className="flex flex-col gap-gutter-xs">
+                    <span className="font-label text-label-lg text-on-surface">Campus Location</span>
+                    <select value={location} onChange={e => setLocation(e.target.value)} className="w-full px-gutter-md py-2.5 rounded bg-surface-container-lowest border border-outline-variant text-body-md">
+                      <option value="it-lab">IT Block &amp; Computer Labs</option>
+                      <option value="library">Main Library</option>
+                      <option value="engineering">Engineering Workshops</option>
+                      <option value="auditorium">Auditorium &amp; Lecture Halls</option>
+                      <option value="cafeteria">Cafeteria &amp; Common Areas</option>
+                    </select>
+                  </label>
+                  <label className="flex flex-col gap-gutter-xs">
+                    <span className="font-label text-label-lg text-on-surface">Impact Level</span>
+                    <select value={impact} onChange={e => setImpact(e.target.value)} className="w-full px-gutter-md py-2.5 rounded bg-surface-container-lowest border border-outline-variant text-body-md">
+                      <option value="blocking">Blocking classes or exams</option>
+                      <option value="disruptive">Disruptive to daily study</option>
+                      <option value="minor">Minor facility improvement</option>
+                    </select>
+                  </label>
+                </div>
+
+                <label className="flex flex-col gap-gutter-xs">
+                  <span className="font-label text-label-lg text-on-surface">Detailed Description</span>
+                  <textarea rows="4" value={desc} onChange={e => setDesc(e.target.value)} placeholder="Describe what happened, when it started, and any room or equipment IDs..." className="w-full px-gutter-md py-2.5 rounded bg-surface-container-lowest border border-outline-variant text-body-md" />
+                </label>
+
+                {error && (
+                  <div role="alert" className="rounded bg-error-container text-on-error-container px-gutter-md py-gutter-sm border border-outline-variant flex items-center gap-gutter-sm">
+                    <span className="material-symbols-outlined text-body-lg shrink-0">error</span>
+                    <span className="text-body-md">{error}</span>
+                  </div>
+                )}
+
+                <div className="flex items-center justify-end gap-gutter-md pt-gutter-sm border-t border-outline-variant">
+                  <button type="button" onClick={() => onNavigate('dashboard')} className="px-gutter-lg py-3 rounded bg-surface-container-lowest text-primary border border-outline-variant font-label hover:bg-surface-container-low">Cancel</button>
+                  <button type="submit" className="inline-flex items-center gap-gutter-sm px-gutter-lg py-3 rounded bg-primary text-on-primary font-label hover:bg-primary-container">
+                    <span className="material-symbols-outlined text-body-lg">send</span>
+                    <span className="text-label-lg">Submit Complaint</span>
+                  </button>
+                </div>
+              </form>
+            </section>
+
+            <aside className="lg:col-span-4 flex flex-col gap-gutter-md">
+              <article className="rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+                <div className="flex items-center gap-gutter-sm">
+                  <span className="material-symbols-outlined text-accent text-body-lg">auto_awesome</span>
+                  <h2 className="font-headline text-title-md text-on-surface">Smart Routing Preview</h2>
+                </div>
+                <div className="flex flex-col gap-gutter-sm pt-gutter-xs border-t border-outline-variant">
+                  <div className="flex items-center justify-between"><span className="text-body-sm text-on-surface-variant">Detected Category</span><span className="text-label-sm bg-surface-container-low px-gutter-sm py-1 rounded-full border border-outline-variant">{meta.cat}</span></div>
+                  <div className="flex items-center justify-between"><span className="text-body-sm text-on-surface-variant">Priority Level</span><PriorityBadge priority={priority} /></div>
+                  <div className="flex items-center justify-between"><span className="text-body-sm text-on-surface-variant">Assigned Dept</span><span className="text-label-sm text-primary">{meta.dept}</span></div>
+                </div>
+              </article>
+            </aside>
+          </div>
+        </main>
+      );
+    }
+
+    function ComplaintDetailPage({ complaint, onNavigate, onUpdateStatus }) {
+      return (
+        <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-gutter-lg py-gutter-xl flex flex-col gap-gutter-lg">
+          <div className="flex flex-col gap-gutter-xs">
+            <button type="button" onClick={() => onNavigate('dashboard')} className="inline-flex items-center gap-gutter-xs text-primary font-label self-start hover:underline">
+              <span className="material-symbols-outlined text-body-md">arrow_back</span>
+              <span className="text-label-sm">Back to Dashboard</span>
+            </button>
+            <div className="flex flex-wrap items-center justify-between gap-gutter-md">
+              <div className="flex flex-wrap items-center gap-gutter-sm">
+                <span className="font-mono text-mono-sm text-primary bg-secondary-container px-gutter-sm py-1 rounded">{complaint.id}</span>
+                <h1 className="font-headline text-headline-lg text-on-surface">{complaint.title}</h1>
+              </div>
+              <StatusBadge status={complaint.status} />
+            </div>
+          </div>
+
+          <section className="rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-lg">
+            <div className="grid grid-cols-1 sm:grid-cols-5 gap-gutter-md">
+              {['Submitted', 'Categorized', 'Assigned', 'Resolved', 'Verify & Close'].map((step, idx) => {
+                const done = idx < 4 || complaint.status === 'Verified & Closed';
+                return (
+                  <div key={step} className="flex items-center gap-gutter-sm">
+                    <span className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${done ? 'bg-primary text-on-primary' : 'bg-accent-container text-on-accent-container border border-outline-variant'}`}>
+                      <span className="material-symbols-outlined text-body-md">{done ? 'check' : 'fact_check'}</span>
+                    </span>
+                    <div className="flex flex-col">
+                      <span className="text-label-lg text-on-surface">{step}</span>
+                      <span className="text-body-sm text-on-surface-variant">{done ? 'Completed' : 'Awaiting you'}</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+            <div className="lg:col-span-8 flex flex-col gap-gutter-lg">
+              <article className="rounded bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+                <div className="flex items-start gap-gutter-md">
+                  <span className="material-symbols-outlined text-primary text-headline-md shrink-0">verified</span>
+                  <div className="flex flex-col gap-gutter-xs">
+                    <h2 className="font-headline text-headline-md text-on-surface">Confirm Resolution</h2>
+                    <p className="text-body-md text-on-surface-variant">
+                      {complaint.resolutionNote || `${complaint.department} is actively working on this ticket.`}
+                    </p>
+                  </div>
+                </div>
+                <footer className="pt-gutter-md border-t border-outline-variant flex flex-wrap items-center justify-end gap-gutter-md">
+                  <button type="button" onClick={() => onUpdateStatus(complaint.id, 'Reopened')} className="px-gutter-md py-2.5 rounded bg-surface-container-lowest text-primary border border-outline-variant font-label hover:bg-surface-container-low">
+                    Issue Not Fixed
+                  </button>
+                  <button type="button" onClick={() => onUpdateStatus(complaint.id, 'Verified & Closed')} className="inline-flex items-center gap-gutter-sm px-gutter-lg py-2.5 rounded bg-primary text-on-primary font-label hover:bg-primary-container">
+                    <span className="material-symbols-outlined text-body-lg">check_circle</span>
+                    <span>Verify &amp; Close Ticket</span>
+                  </button>
+                </footer>
+              </article>
+
+              <section className="rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+                <h2 className="font-headline text-headline-md text-on-surface">Activity Log</h2>
+                <ul className="flex flex-col gap-gutter-md">
+                  {complaint.timeline.map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-gutter-md pb-gutter-md border-b last:border-b-0 border-outline-variant">
+                      <span className="material-symbols-outlined text-primary text-body-lg mt-0.5 shrink-0">{item.icon}</span>
+                      <div className="flex flex-col gap-gutter-xs">
+                        <span className="font-headline text-title-md text-on-surface">{item.title}</span>
+                        <span className="text-body-md text-on-surface-variant">{item.detail}</span>
+                        <span className="text-body-sm text-on-surface-variant">{item.time}</span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            </div>
+
+            <aside className="lg:col-span-4 rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+              <h2 className="font-headline text-title-md text-on-surface">Ticket Details</h2>
+              <dl className="flex flex-col gap-gutter-sm pt-gutter-xs border-t border-outline-variant">
+                <div className="flex justify-between"><dt className="text-body-sm text-on-surface-variant">Category</dt><dd className="text-label-sm text-on-surface">{complaint.category}</dd></div>
+                <div className="flex justify-between"><dt className="text-body-sm text-on-surface-variant">Priority</dt><dd><PriorityBadge priority={complaint.priority} /></dd></div>
+                <div className="flex justify-between"><dt className="text-body-sm text-on-surface-variant">Department</dt><dd className="text-label-sm text-primary">{complaint.department}</dd></div>
+                <div className="flex justify-between"><dt className="text-body-sm text-on-surface-variant">Assigned Staff</dt><dd className="text-body-md text-on-surface">{complaint.assignedStaff}</dd></div>
+                <div className="flex justify-between"><dt className="text-body-sm text-on-surface-variant">Location</dt><dd className="text-body-md text-on-surface">{complaint.location}</dd></div>
+              </dl>
+              {complaint.hasEvidence && (
+                <div className="pt-gutter-sm border-t border-outline-variant flex flex-col gap-gutter-xs">
+                  <span className="text-label-sm text-on-surface-variant">Attached Evidence</span>
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCt7e-FiBaMlpxEZ1T1JxvgA-Lkcab_TKctFhFMffwqxQEO0-hCedmkf020KYdKVHPXVfdaKSSWUQDRuIVBsAMfCff36WBDMoYBMzbrYeSCBASBOFeJnxE2YAXhfLUUuvuFWgGDNzkyWquunZ4GdzBgXto0k0jhLBjFmQFuGCoh4Omz4jC0AOVX4Y80jf1coLPntwXlg9JIR0I9biNmocs63yajrkMo0sUj2OJfrqwIy7sZssHTdZbBkF5D" alt="IT Lab 04 lecture podium HDMI port evidence photo" className="w-full h-40 object-cover rounded border border-outline-variant" />
+                </div>
+              )}
+            </aside>
+          </div>
+        </main>
+      );
+    }
+
+    function DepartmentQueuePage({ complaints, onSelectComplaint }) {
+      const [filter, setFilter] = useState('all');
+      const [search, setSearch] = useState('');
+
+      const filtered = useMemo(() => complaints.filter(c => {
+        const matchesFilter = filter === 'all' || c.priority === filter || c.status === filter;
+        const q = search.trim().toLowerCase();
+        const matchesSearch = !q || c.title.toLowerCase().includes(q) || c.id.toLowerCase().includes(q) || c.department.toLowerCase().includes(q);
+        return matchesFilter && matchesSearch;
+      }), [complaints, filter, search]);
+
+      return (
+        <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-gutter-lg py-gutter-xl flex flex-col gap-gutter-lg">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+            <div>
+              <h1 className="font-headline text-headline-lg text-on-surface">Department Queue</h1>
+              <p className="text-body-md text-on-surface-variant">Auto-categorized and prioritized complaints routed to CINEC Campus departments.</p>
+            </div>
+            <div className="relative flex items-center w-full sm:w-72">
+              <span className="material-symbols-outlined text-outline text-body-lg absolute left-3 pointer-events-none">search</span>
+              <input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search ticket ID or issue..." className="w-full pl-10 pr-gutter-md py-2 rounded bg-surface-container-lowest border border-outline-variant text-body-md" />
+            </div>
+          </div>
+
+          <div role="tablist" className="inline-flex flex-wrap gap-gutter-xs p-1 rounded bg-surface-container-low border border-outline-variant self-start">
+            {[
+              { id: 'all', label: `All Active (${complaints.length})` },
+              { id: 'High', label: 'High Priority' },
+              { id: 'Verify Fix', label: 'Awaiting Verification' }
+            ].map(t => (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={filter === t.id}
+                onClick={() => setFilter(t.id)}
+                className={`px-gutter-md py-2 rounded-sm font-label ${
+                  filter === t.id ? 'bg-surface-container-lowest text-primary border border-outline-variant' : 'text-on-surface-variant'
+                }`}
+              >
+                <span className="text-label-lg">{t.label}</span>
+              </button>
+            ))}
+          </div>
+
+          <section className="rounded-md bg-surface-container-lowest border border-outline-variant overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-surface-container-low border-b border-outline-variant">
+                    <th className="px-gutter-lg py-3 text-label-sm text-on-surface-variant">Ticket ID</th>
+                    <th className="px-gutter-lg py-3 text-label-sm text-on-surface-variant">Summary</th>
+                    <th className="px-gutter-lg py-3 text-label-sm text-on-surface-variant">Assigned Dept</th>
+                    <th className="px-gutter-lg py-3 text-label-sm text-on-surface-variant">Priority</th>
+                    <th className="px-gutter-lg py-3 text-label-sm text-on-surface-variant">Status</th>
+                    <th className="px-gutter-lg py-3 text-right text-label-sm text-on-surface-variant">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-outline-variant">
+                  {filtered.map(c => (
+                    <tr key={c.id} onClick={() => onSelectComplaint(c.id)} className="cursor-pointer hover:bg-surface-container-low/60 transition-colors">
+                      <td className="px-gutter-lg py-4 font-mono text-mono-sm text-primary tabular-nums">{c.id}</td>
+                      <td className="px-gutter-lg py-4">
+                        <div className="flex flex-col gap-gutter-xs">
+                          <span className="font-headline text-title-md text-on-surface">{c.title}</span>
+                          <span className="text-body-sm text-on-surface-variant">Reporter: {c.reporter}</span>
+                        </div>
+                      </td>
+                      <td className="px-gutter-lg py-4 text-body-md text-on-surface">{c.department}</td>
+                      <td className="px-gutter-lg py-4"><PriorityBadge priority={c.priority} /></td>
+                      <td className="px-gutter-lg py-4"><StatusBadge status={c.status} /></td>
+                      <td className="px-gutter-lg py-4 text-right font-label text-label-lg text-primary">Open</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      );
+    }
+
+    function App() {
+      const [route, setRoute] = useState('login');
+      const [user, setUser] = useState({ name: 'N. P. Chandrarathna', shortId: 'B004/0015', role: 'student' });
+      const [complaints, setComplaints] = useState(INITIAL_COMPLAINTS);
+      const [selectedId, setSelectedId] = useState('SCMS-2026-0142');
+
+      const selectedComplaint = complaints.find(c => c.id === selectedId) || complaints[0];
+
+      function handleLogin(role) {
+        setUser(prev => ({ ...prev, role }));
+        setRoute(role === 'staff' || role === 'admin' ? 'queue' : 'dashboard');
+      }
+
+      function handleRegister(data) {
+        setUser({ name: data.name, shortId: data.regId.slice(-9), role: data.role });
+        setRoute(data.role === 'staff' ? 'queue' : 'dashboard');
+      }
+
+      function handleSelectComplaint(id) {
+        setSelectedId(id);
+        setRoute('detail');
+      }
+
+      function handleCreateComplaint(payload) {
+        const nextNum = 143 + (complaints.length - INITIAL_COMPLAINTS.length);
+        const newId = `SCMS-2026-0${nextNum}`;
+        const newItem = {
+          id: newId,
+          ...payload,
+          status: 'Assigned',
+          submittedAt: 'Just now',
+          reporter: `${user.name} (${user.shortId})`,
+          assignedStaff: 'Auto-Assigned Coordinator',
+          resolutionNote: '',
+          hasEvidence: false,
+          timeline: [
+            { icon: 'assignment_ind', title: `Auto-assigned to ${payload.department} (${payload.priority} Priority)`, detail: `Classified under ${payload.category}.`, time: 'Just now' },
+            { icon: 'note_add', title: `Submitted by ${user.name}`, detail: payload.description, time: 'Just now' }
+          ]
+        };
+        setComplaints([newItem, ...complaints]);
+        setSelectedId(newId);
+        setRoute('detail');
+      }
+
+      function handleUpdateStatus(id, nextStatus) {
+        setComplaints(prev => prev.map(c => c.id === id ? { ...c, status: nextStatus } : c));
+      }
+
+      const isAuth = route === 'login' || route === 'register';
+
+      return (
+        <div className="min-h-screen flex flex-col justify-between">
+          {isAuth
+            ? <AuthHeader mode={route} onNavigate={setRoute} />
+            : <AppHeader route={route} user={user} onNavigate={setRoute} onLogout={() => setRoute('login')} />
+          }
+
+          {isAuth ? (
+            route === 'login'
+              ? <LoginPage onNavigate={setRoute} onLogin={handleLogin} />
+              : <RegisterPage onNavigate={setRoute} onRegister={handleRegister} />
+          ) : (
+            <div className="relative flex-1 flex flex-col overflow-hidden">
+              <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAuM9C30gddgsOG0fhPa8BVIGdjTFKv90h1JveYPYbZcmJbKrQXJJC4scfGwPOni0851pYr4EbHjXPEATFWRbhL9H8dMonjjxAChaop1mlYKxDvvAz2YfluP6PFi3_Z6bCEd60CB7rkBt_m9bgcO2BboaIgx-CFH0PmeIuw-2tGiVucy5dOxpEsRfBgTablNx6gwOQCUnp8sbe3tbO-9HNTwnozp2A4Z2ubSegUAf4lEYBhKtBaVOonTw" alt="" className="w-full h-full object-cover opacity-20" />
+                <div className="absolute inset-0 bg-surface/80"></div>
+              </div>
+              {route === 'dashboard' && <DashboardPage complaints={complaints} onNavigate={setRoute} onSelectComplaint={handleSelectComplaint} />}
+              {route === 'submit' && <SubmitComplaintPage onNavigate={setRoute} onCreateComplaint={handleCreateComplaint} />}
+              {route === 'detail' && <ComplaintDetailPage complaint={selectedComplaint} onNavigate={setRoute} onUpdateStatus={handleUpdateStatus} />}
+              {route === 'queue' && <DepartmentQueuePage complaints={complaints} onSelectComplaint={handleSelectComplaint} />}
+            </div>
+          )}
+
+          <Footer />
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+
+
+</body></html>
