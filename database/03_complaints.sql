@@ -1,4 +1,4 @@
-USE complaint_db;
+USE complaint_management;
 
 CREATE TABLE complaints (
     id INT AUTO_INCREMENT PRIMARY KEY,
