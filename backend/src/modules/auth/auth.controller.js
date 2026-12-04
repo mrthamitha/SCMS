@@ -94,11 +94,13 @@ async function login(req, res) {
     const result = await loginUser({ email, password });
 
     return res.status(200).json({
-      success: true,
-      message: "Login successful.",
-      token: result.token,
-      user: result.user
-    });
+  success: true,
+  message: "Login successful.",
+  data: {
+    token: result.token,
+    user: result.user
+  }
+});
   } catch (error) {
     if (error.statusCode === 401 || error.statusCode === 403) {
       return res.status(error.statusCode).json({
