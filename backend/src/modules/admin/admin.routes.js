@@ -1,5 +1,5 @@
 
-   const express = require("express");
+const express = require("express");
 
 const {
   getDepartments,
@@ -8,14 +8,36 @@ const {
   getAdminReports
 } = require("./admin.controller");
 
+const {
+  authenticateToken,
+  requireRole
+} = require("../../middleware/auth.middleware");
+
 const router = express.Router();
 
-router.get("/departments", getDepartments);
+// Departments
+router.get("/departments", authenticateToken, getDepartments);
 
-router.post("/departments", createDepartment);
+router.post(
+  "/departments",
+  authenticateToken,
+  requireRole("ADMIN"),
+  createDepartment
+);
 
-router.get("/admin/complaints", getAdminComplaints);
+// Admin only routes
+router.get(
+  "/admin/complaints",
+  authenticateToken,
+  requireRole("ADMIN"),
+  getAdminComplaints
+);
 
-router.get("/admin/reports", getAdminReports);
+router.get(
+  "/admin/reports",
+  authenticateToken,
+  requireRole("ADMIN"),
+  getAdminReports
+);
 
 module.exports = router;
