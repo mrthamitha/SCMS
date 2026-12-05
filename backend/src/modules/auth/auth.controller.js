@@ -97,7 +97,11 @@ async function login(req, res) {
       success: true,
       message: "Login successful.",
       token: result.token,
-      user: result.user
+      user: result.user,
+      data: {
+        token: result.token,
+        user: result.user
+      }
     });
   } catch (error) {
     if (error.statusCode === 401 || error.statusCode === 403) {
