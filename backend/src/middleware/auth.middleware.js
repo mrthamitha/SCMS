@@ -52,7 +52,7 @@ function requireRole(...allowedRoles) {
     if (!allowedRoles.includes(req.user.role)) {
       return res.status(403).json({
         success: false,
-        message: "Access denied. Insufficient permissions."
+        message: "You do not have permission to access this resource."
       });
     }
 
@@ -64,4 +64,3 @@ module.exports = {
   authenticateToken,
   requireRole
 };
-

@@ -1,5 +1,4 @@
 
-
 const { registerUser, loginUser } = require("./auth.service");
 
 // =====================================
@@ -15,9 +14,8 @@ async function register(req, res) {
       faculty,
       accountType,
       password
-    } = req.body;
+    } = req.body || {};
 
-    // Required fields
     if (
       !fullName ||
       !registrationNo ||
@@ -52,8 +50,10 @@ async function register(req, res) {
       });
     }
 
-    if (fullName.trim().length < 2 ||
-        fullName.trim().length > 100) {
+    if (
+      fullName.trim().length < 2 ||
+      fullName.trim().length > 100
+    ) {
       return res.status(400).json({
         success: false,
         message: "Full name must be between 2 and 100 characters."
@@ -70,8 +70,10 @@ async function register(req, res) {
     const normalizedEmail = email.trim().toLowerCase();
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    if (!emailPattern.test(normalizedEmail) ||
-        normalizedEmail.length > 255) {
+    if (
+      !emailPattern.test(normalizedEmail) ||
+      normalizedEmail.length > 255
+    ) {
       return res.status(400).json({
         success: false,
         message: "Please enter a valid email address."
@@ -130,8 +132,9 @@ async function register(req, res) {
 
 async function login(req, res) {
   try {
-    const identifier = req.body.identifier || req.body.email;
-    const { password } = req.body;
+    const body = req.body || {};
+    const identifier = body.identifier || body.email;
+    const { password } = body;
 
     if (
       typeof identifier !== "string" ||
@@ -145,8 +148,10 @@ async function login(req, res) {
       });
     }
 
-    if (identifier.trim().length > 255 ||
-        password.length > 72) {
+    if (
+      identifier.trim().length > 255 ||
+      password.length > 72
+    ) {
       return res.status(400).json({
         success: false,
         message: "Invalid login details."
@@ -166,8 +171,10 @@ async function login(req, res) {
     });
 
   } catch (error) {
-    if (error.statusCode === 401 ||
-        error.statusCode === 403) {
+    if (
+      error.statusCode === 401 ||
+      error.statusCode === 403
+    ) {
       return res.status(error.statusCode).json({
         success: false,
         message: error.message
