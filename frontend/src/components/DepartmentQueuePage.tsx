@@ -6,9 +6,17 @@ type QueueFilter = 'all' | 'High' | 'Verify Fix' | 'Verified & Closed';
 
 export function DepartmentQueuePage({
   complaints,
+  isLoading = false,
+  error = null,
+  isFallback = false,
+  onRefresh,
   onSelectComplaint,
 }: {
   complaints: Complaint[];
+  isLoading?: boolean;
+  error?: string | null;
+  isFallback?: boolean;
+  onRefresh?: () => void;
   onSelectComplaint: (id: string) => void;
 }) {
   const [filter, setFilter] = useState<QueueFilter>('all');
@@ -54,6 +62,23 @@ export function DepartmentQueuePage({
         </div>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-sm w-full sm:w-auto">
+          {onRefresh && (
+            <button
+              type="button"
+              onClick={onRefresh}
+              disabled={isLoading}
+              className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-2 rounded-[8px] bg-surface-container-lowest text-primary border border-outline-variant font-label hover:bg-surface-container-low cursor-pointer whitespace-nowrap disabled:opacity-60"
+            >
+              <span
+                className={`material-symbols-outlined text-body-lg ${isLoading ? 'animate-spin' : ''}`}
+                aria-hidden="true"
+              >
+                refresh
+              </span>
+              <span className="text-label-lg">Refresh</span>
+            </button>
+          )}
+
           <select
             aria-label="Filter by department"
             value={departmentFilter}
@@ -87,6 +112,36 @@ export function DepartmentQueuePage({
           </label>
         </div>
       </div>
+
+      {/* Loading / Error / Fallback Banner */}
+      {(error || isFallback) && (
+        <div
+          role={error && !isFallback ? 'alert' : 'status'}
+          className={`rounded-[8px] px-gutter-md py-gutter-sm border border-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm ${
+            isFallback
+              ? 'bg-accent-container text-on-accent-container'
+              : 'bg-error-container text-on-error-container'
+          }`}
+        >
+          <div className="flex items-center gap-gutter-sm">
+            <span className="material-symbols-outlined text-body-lg shrink-0" aria-hidden="true">
+              {isFallback ? 'warning' : 'error'}
+            </span>
+            <span className="text-body-md">
+              {error || 'Using mockData fallback while staff queue endpoint is unavailable.'}
+            </span>
+          </div>
+          {onRefresh && (
+            <button
+              type="button"
+              onClick={onRefresh}
+              className="px-gutter-sm py-1 rounded-[8px] bg-surface-container-lowest text-primary border border-outline-variant text-label-sm font-label hover:bg-surface-container-low cursor-pointer"
+            >
+              Retry
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Queue Filter Tabs */}
       <div>
@@ -151,7 +206,20 @@ export function DepartmentQueuePage({
               </tr>
             </thead>
             <tbody className="divide-y divide-outline-variant">
-              {filtered.length === 0 ? (
+              {isLoading ? (
+                <tr>
+                  <td colSpan={6} className="px-gutter-lg py-10 text-center">
+                    <div className="flex flex-col items-center gap-gutter-sm">
+                      <span className="material-symbols-outlined text-primary text-[32px] animate-spin" aria-hidden="true">
+                        progress_activity
+                      </span>
+                      <p className="text-body-md text-on-surface-variant">
+                        Loading department queue...
+                      </p>
+                    </div>
+                  </td>
+                </tr>
+              ) : filtered.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-gutter-lg py-10 text-center">
                     <div className="flex flex-col items-center gap-gutter-sm">

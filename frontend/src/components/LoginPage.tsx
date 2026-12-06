@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { CAMPUS_BG_IMAGE, CAMPUS_HUB_IMAGE, DEMO_USERS } from '../data/mockData';
+import { CAMPUS_BG_IMAGE, CAMPUS_HUB_IMAGE } from '../data/mockData';
 import type { AppRoute, UserRole } from '../types';
 import { CampusImage } from './Badges';
 
@@ -9,21 +9,21 @@ const ROLE_META: Record<
 > = {
   student: {
     label: 'CINEC Registration No. or Email',
-    placeholder: 'OTH/IT/IT_IFLS_001/B004/0015 or student@cinec.edu',
-    hint: 'Use your student registration number or official @cinec.edu email',
-    demoId: 'OTH/IT/IT_IFLS_001/B004/0015',
+    placeholder: 'student@scms.com or OTH/IT/IT_IFLS_001/B004/0015',
+    hint: 'Use your registered CINEC email or registration number',
+    demoId: 'student@scms.com',
   },
   staff: {
     label: 'Staff ID or CINEC Email',
-    placeholder: 'EMP/IT/0241 or lecturer@cinec.edu',
-    hint: 'Use your CINEC staff ID or faculty email address',
-    demoId: 'EMP/IT/0241',
+    placeholder: 'staff@scms.com or EMP/IT/0241',
+    hint: 'Use your CINEC staff email or employee ID',
+    demoId: 'staff@scms.com',
   },
   admin: {
     label: 'Department Admin Email',
-    placeholder: 'dept.admin@cinec.edu',
+    placeholder: 'admin@scms.com',
     hint: 'Authorized department coordinators and SCMS administrators',
-    demoId: 'dept.admin@cinec.edu',
+    demoId: 'admin@scms.com',
   },
 };
 
@@ -33,17 +33,18 @@ export function LoginPage({
 }: {
   onNavigate: (route: AppRoute) => void;
   onLogin: (
-  role: UserRole,
-  identifier: string,
-  password: string,
-  rememberDevice: boolean
-) => Promise<void>;
+    role: UserRole,
+    identifier: string,
+    password: string,
+    rememberDevice: boolean
+  ) => Promise<void>;
 }) {
   const [role, setRole] = useState<UserRole>('student');
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
   const [rememberDevice, setRememberDevice] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{
     type: 'error' | 'info';
     text: string;
@@ -58,8 +59,10 @@ export function LoginPage({
 
   function handleQuickFill() {
     setIdentifier(ROLE_META[role].demoId);
-    setPassword('cinec2026');
-    setFeedback(null);
+    setFeedback({
+      type: 'info',
+      text: `Filled seeded email (${ROLE_META[role].demoId}). Enter your account password to sign in.`,
+    });
   }
 
   function handleForgotPassword() {
@@ -69,41 +72,35 @@ export function LoginPage({
     });
   }
 
-  
-async function handleSubmit(e: FormEvent) {
-  e.preventDefault();
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (isSubmitting) return;
 
-  if (!identifier.trim() || !password.trim()) {
-    setFeedback({
-      type: 'error',
-      text: 'Please enter your email and password.',
-    });
-    return;
+    if (!identifier.trim() || !password.trim()) {
+      setFeedback({
+        type: 'error',
+        text: 'Please enter your email or registration number and password.',
+      });
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+      setFeedback(null);
+
+      await onLogin(role, identifier.trim(), password, rememberDevice);
+    } catch (error) {
+      setFeedback({
+        type: 'error',
+        text:
+          error instanceof Error
+            ? error.message
+            : 'Login failed. Please try again.',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   }
-
-  try {
-    setFeedback({
-      type: 'info',
-      text: 'Connecting to server...',
-    });
-
-    await onLogin(
-      role,
-      identifier.trim(),
-      password,
-      rememberDevice
-    );
-
-  } catch (error) {
-    setFeedback({
-      type: 'error',
-      text: error instanceof Error
-        ? error.message
-        : 'Login failed. Please try again.',
-    });
-  }
-}
-
 
   return (
     <main className="relative flex-1 flex items-center justify-center px-gutter-lg py-gutter-xl overflow-hidden">
@@ -170,7 +167,7 @@ async function handleSubmit(e: FormEvent) {
                   onClick={handleQuickFill}
                   className="text-label-sm font-label text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm cursor-pointer whitespace-nowrap shrink-0"
                 >
-                  Fill demo credentials
+                  Fill seeded email
                 </button>
               </div>
               <div className="relative flex items-center">
@@ -184,11 +181,12 @@ async function handleSubmit(e: FormEvent) {
                   id="identifier-input"
                   type="text"
                   required
+                  disabled={isSubmitting}
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   placeholder={meta.placeholder}
                   aria-describedby="identifier-hint"
-                  className="w-full pl-10 pr-gutter-md py-2.5 rounded-[8px] bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change ease-state-change"
+                  className="w-full pl-10 pr-gutter-md py-2.5 rounded-[8px] bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change ease-state-change disabled:opacity-60"
                 />
               </div>
               <span id="identifier-hint" className="text-body-sm text-on-surface-variant">
@@ -220,11 +218,12 @@ async function handleSubmit(e: FormEvent) {
                   id="password-input"
                   type={showPw ? 'text' : 'password'}
                   required
+                  disabled={isSubmitting}
                   autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your password"
-                  className="w-full pl-10 pr-11 py-2.5 rounded-[8px] bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change ease-state-change"
+                  className="w-full pl-10 pr-11 py-2.5 rounded-[8px] bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change ease-state-change disabled:opacity-60"
                 />
                 <button
                   type="button"
@@ -263,7 +262,7 @@ async function handleSubmit(e: FormEvent) {
                 }`}
               >
                 <span className="material-symbols-outlined text-body-lg shrink-0" aria-hidden="true">
-                  {feedback.type === 'error' ? 'error' : 'check_circle'}
+                  {feedback.type === 'error' ? 'error' : 'info'}
                 </span>
                 <span className="text-body-md">{feedback.text}</span>
               </div>
@@ -271,12 +270,18 @@ async function handleSubmit(e: FormEvent) {
 
             <button
               type="submit"
-              className="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-[8px] bg-primary text-on-primary font-label hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-[0.99] transition-colors duration-state-change ease-state-change cursor-pointer whitespace-nowrap"
+              disabled={isSubmitting}
+              className="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-[8px] bg-primary text-on-primary font-label hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-[0.99] transition-colors duration-state-change ease-state-change cursor-pointer whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              <span className="material-symbols-outlined text-body-lg" aria-hidden="true">
-                login
+              <span
+                className={`material-symbols-outlined text-body-lg ${isSubmitting ? 'animate-spin' : ''}`}
+                aria-hidden="true"
+              >
+                {isSubmitting ? 'progress_activity' : 'login'}
               </span>
-              <span className="text-label-lg">Sign in to SCMS</span>
+              <span className="text-label-lg">
+                {isSubmitting ? 'Signing in...' : 'Sign in to SCMS'}
+              </span>
             </button>
 
             <p className="text-body-md text-on-surface-variant text-center pt-gutter-xs">

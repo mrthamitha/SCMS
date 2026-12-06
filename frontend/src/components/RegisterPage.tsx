@@ -16,15 +16,14 @@ export function RegisterPage({
   onRegister,
 }: {
   onNavigate: (route: AppRoute) => void;
- onRegister: (data: {
-  name: string;
-  regId: string;
-  email: string;
-  password: string;
-  role: UserRole;
-  faculty: string;
-}) => Promise<void>;
- 
+  onRegister: (data: {
+    name: string;
+    regId: string;
+    email: string;
+    password: string;
+    role: UserRole;
+    faculty: string;
+  }) => Promise<void>;
 }) {
   const [role, setRole] = useState<'student' | 'staff'>('student');
   const [name, setName] = useState('');
@@ -36,13 +35,16 @@ export function RegisterPage({
   const [showPw, setShowPw] = useState(false);
   const [showConfirmPw, setShowConfirmPw] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{
     type: 'error' | 'info';
     text: string;
   } | null>(null);
 
- async function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (isSubmitting) return;
+
     if (!name.trim() || !regId.trim() || !email.trim() || !faculty || !password) {
       setFeedback({
         type: 'error',
@@ -72,30 +74,29 @@ export function RegisterPage({
       return;
     }
 
-try {
-  await onRegister({
-    name: name.trim(),
-    regId: regId.trim(),
-    email: email.trim(),
-    password,
-    role,
-    faculty: FACULTY_LABELS[faculty] ?? 'Faculty of Computing',
-  });
+    try {
+      setIsSubmitting(true);
+      setFeedback(null);
 
-  setFeedback({
-    type: 'info',
-    text: 'Registration successful!',
-  });
-
-} catch (error) {
-  setFeedback({
-    type: 'error',
-    text: error instanceof Error
-      ? error.message
-      : 'Registration failed. Please try again.',
-  });
-}
-
+      await onRegister({
+        name: name.trim(),
+        regId: regId.trim(),
+        email: email.trim(),
+        password,
+        role,
+        faculty: FACULTY_LABELS[faculty] ?? 'Faculty of Computing',
+      });
+    } catch (error) {
+      setFeedback({
+        type: 'error',
+        text:
+          error instanceof Error
+            ? error.message
+            : 'Registration failed. Please try again.',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -169,10 +170,11 @@ try {
                 <input
                   type="text"
                   required
+                  disabled={isSubmitting}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. N. P. Chandrarathna"
-                  className="w-full px-gutter-md py-2.5 rounded-[8px] bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change ease-state-change"
+                  className="w-full px-gutter-md py-2.5 rounded-[8px] bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change ease-state-change disabled:opacity-60"
                 />
               </label>
 
@@ -183,10 +185,11 @@ try {
                 <input
                   type="text"
                   required
+                  disabled={isSubmitting}
                   value={regId}
                   onChange={(e) => setRegId(e.target.value)}
                   placeholder={role === 'staff' ? 'EMP/IT/0241' : 'OTH/IT/IT_IFLS_001/B004/0015'}
-                  className="w-full px-gutter-md py-2.5 rounded-[8px] bg-surface-container-lowest border border-outline-variant font-mono text-mono-sm text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change ease-state-change"
+                  className="w-full px-gutter-md py-2.5 rounded-[8px] bg-surface-container-lowest border border-outline-variant font-mono text-mono-sm text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change ease-state-change disabled:opacity-60"
                 />
               </label>
             </div>
@@ -204,11 +207,12 @@ try {
                   <input
                     type="email"
                     required
+                    disabled={isSubmitting}
                     inputMode="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder={role === 'staff' ? 'lecturer@cinec.edu' : 'student@cinec.edu'}
-                    className="w-full pl-10 pr-gutter-md py-2.5 rounded-[8px] bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change ease-state-change"
+                    className="w-full pl-10 pr-gutter-md py-2.5 rounded-[8px] bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change ease-state-change disabled:opacity-60"
                   />
                 </div>
               </label>
@@ -219,9 +223,10 @@ try {
                 </span>
                 <select
                   required
+                  disabled={isSubmitting}
                   value={faculty}
                   onChange={(e) => setFaculty(e.target.value)}
-                  className="w-full px-gutter-md py-2.5 rounded-[8px] bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change ease-state-change"
+                  className="w-full px-gutter-md py-2.5 rounded-[8px] bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change ease-state-change disabled:opacity-60"
                 >
                   <option value="" disabled>
                     Select faculty or unit
@@ -248,11 +253,12 @@ try {
                   <input
                     type={showPw ? 'text' : 'password'}
                     required
+                    disabled={isSubmitting}
                     autoComplete="new-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Minimum 8 characters"
-                    className="w-full pl-10 pr-10 py-2.5 rounded-[8px] bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change ease-state-change"
+                    className="w-full pl-10 pr-10 py-2.5 rounded-[8px] bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change ease-state-change disabled:opacity-60"
                   />
                   <button
                     type="button"
@@ -279,11 +285,12 @@ try {
                   <input
                     type={showConfirmPw ? 'text' : 'password'}
                     required
+                    disabled={isSubmitting}
                     autoComplete="new-password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Re-enter password"
-                    className="w-full pl-10 pr-10 py-2.5 rounded-[8px] bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change ease-state-change"
+                    className="w-full pl-10 pr-10 py-2.5 rounded-[8px] bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change ease-state-change disabled:opacity-60"
                   />
                   <button
                     type="button"
@@ -329,12 +336,18 @@ try {
 
             <button
               type="submit"
-              className="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-[8px] bg-primary text-on-primary font-label hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-[0.99] transition-colors duration-state-change ease-state-change cursor-pointer whitespace-nowrap"
+              disabled={isSubmitting}
+              className="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-[8px] bg-primary text-on-primary font-label hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-[0.99] transition-colors duration-state-change ease-state-change cursor-pointer whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              <span className="material-symbols-outlined text-body-lg" aria-hidden="true">
-                person_add
+              <span
+                className={`material-symbols-outlined text-body-lg ${isSubmitting ? 'animate-spin' : ''}`}
+                aria-hidden="true"
+              >
+                {isSubmitting ? 'progress_activity' : 'person_add'}
               </span>
-              <span className="text-label-lg">Create SCMS account</span>
+              <span className="text-label-lg">
+                {isSubmitting ? 'Creating SCMS account...' : 'Create SCMS account'}
+              </span>
             </button>
 
             <p className="text-body-md text-on-surface-variant text-center pt-gutter-xs">

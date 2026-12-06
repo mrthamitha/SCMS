@@ -8,6 +8,8 @@ import type {
 } from '../types';
 import { PriorityBadge } from './Badges';
 
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB (matches backend multer limit)
+
 export function SubmitComplaintPage({
   onNavigate,
   onCreateComplaint,
@@ -21,20 +23,23 @@ export function SubmitComplaintPage({
     department: string;
     assignedStaff: string;
     priority: ComplaintPriority;
+    file?: File;
     evidenceUrl?: string;
     evidenceName?: string;
-  }) => string;
+  }) => Promise<string>;
 }) {
   const [title, setTitle] = useState('');
   const [location, setLocation] = useState<CampusLocationKey>('it-lab');
   const [impact, setImpact] = useState<ImpactLevelKey>('disruptive');
   const [desc, setDesc] = useState('');
   const [evidenceFile, setEvidenceFile] = useState<{
+    file: File;
     name: string;
     sizeLabel: string;
     dataUrl?: string;
   } | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{
     type: 'error' | 'info';
     text: string;
@@ -45,13 +50,24 @@ export function SubmitComplaintPage({
 
   function processFile(file: File | undefined) {
     if (!file) return;
-    if (file.size > 10 * 1024 * 1024) {
+
+    const allowedTypes = ['image/png', 'image/jpeg', 'image/webp', 'application/pdf'];
+    if (!allowedTypes.includes(file.type)) {
       setFeedback({
         type: 'error',
-        text: 'Selected file exceeds the 10 MB limit.',
+        text: 'Only PNG, JPG, WEBP images or PDF files are allowed.',
       });
       return;
     }
+
+    if (file.size > MAX_UPLOAD_BYTES) {
+      setFeedback({
+        type: 'error',
+        text: 'Selected file exceeds the 5 MB limit.',
+      });
+      return;
+    }
+
     const sizeLabel =
       file.size < 1024 * 1024
         ? `${Math.max(1, Math.round(file.size / 1024))} KB`
@@ -61,6 +77,7 @@ export function SubmitComplaintPage({
       const reader = new FileReader();
       reader.onload = () => {
         setEvidenceFile({
+          file,
           name: file.name,
           sizeLabel,
           dataUrl: typeof reader.result === 'string' ? reader.result : undefined,
@@ -69,6 +86,7 @@ export function SubmitComplaintPage({
       reader.readAsDataURL(file);
     } else {
       setEvidenceFile({
+        file,
         name: file.name,
         sizeLabel,
       });
@@ -86,8 +104,10 @@ export function SubmitComplaintPage({
     processFile(e.dataTransfer.files?.[0]);
   }
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (isSubmitting) return;
+
     if (!title.trim() || !desc.trim()) {
       setFeedback({
         type: 'error',
@@ -96,22 +116,38 @@ export function SubmitComplaintPage({
       return;
     }
 
-    const createdId = onCreateComplaint({
-      title: title.trim(),
-      description: desc.trim(),
-      location: routing.locationLabel,
-      category: routing.category,
-      department: routing.department,
-      assignedStaff: routing.assignedStaff,
-      priority: routing.priority,
-      evidenceUrl: evidenceFile?.dataUrl,
-      evidenceName: evidenceFile?.name,
-    });
+    try {
+      setIsSubmitting(true);
+      setFeedback(null);
 
-    setFeedback({
-      type: 'info',
-      text: `Complaint ${createdId} submitted and auto-assigned to ${routing.department}. Opening tracker...`,
-    });
+      const createdId = await onCreateComplaint({
+        title: title.trim(),
+        description: desc.trim(),
+        location: routing.locationLabel,
+        category: routing.category,
+        department: routing.department,
+        assignedStaff: routing.assignedStaff,
+        priority: routing.priority,
+        file: evidenceFile?.file,
+        evidenceUrl: evidenceFile?.dataUrl,
+        evidenceName: evidenceFile?.name,
+      });
+
+      setFeedback({
+        type: 'info',
+        text: `Complaint ${createdId} submitted! Opening tracker...`,
+      });
+    } catch (error) {
+      setFeedback({
+        type: 'error',
+        text:
+          error instanceof Error
+            ? error.message
+            : 'Unable to submit complaint. Please try again.',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -144,10 +180,11 @@ export function SubmitComplaintPage({
               <input
                 type="text"
                 required
+                disabled={isSubmitting}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. Lab 04 network switch disconnected before lecture"
-                className="w-full px-gutter-md py-2.5 rounded-[8px] bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change ease-state-change"
+                className="w-full px-gutter-md py-2.5 rounded-[8px] bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change ease-state-change disabled:opacity-60"
               />
               <span className="text-body-sm text-on-surface-variant">
                 Keep it short and specific so the smart router detects urgency accurately
@@ -158,9 +195,10 @@ export function SubmitComplaintPage({
               <label className="flex flex-col gap-gutter-xs">
                 <span className="font-label text-label-lg text-on-surface">Campus Location</span>
                 <select
+                  disabled={isSubmitting}
                   value={location}
                   onChange={(e) => setLocation(e.target.value as CampusLocationKey)}
-                  className="w-full px-gutter-md py-2.5 rounded-[8px] bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change ease-state-change"
+                  className="w-full px-gutter-md py-2.5 rounded-[8px] bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change ease-state-change disabled:opacity-60"
                 >
                   <option value="it-lab">IT Block &amp; Computer Labs</option>
                   <option value="library">Main Library</option>
@@ -173,9 +211,10 @@ export function SubmitComplaintPage({
               <label className="flex flex-col gap-gutter-xs">
                 <span className="font-label text-label-lg text-on-surface">Impact Level</span>
                 <select
+                  disabled={isSubmitting}
                   value={impact}
                   onChange={(e) => setImpact(e.target.value as ImpactLevelKey)}
-                  className="w-full px-gutter-md py-2.5 rounded-[8px] bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change ease-state-change"
+                  className="w-full px-gutter-md py-2.5 rounded-[8px] bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change ease-state-change disabled:opacity-60"
                 >
                   <option value="blocking">Blocking classes or exams</option>
                   <option value="disruptive">Disruptive to daily study</option>
@@ -191,10 +230,11 @@ export function SubmitComplaintPage({
               <textarea
                 rows={4}
                 required
+                disabled={isSubmitting}
                 value={desc}
                 onChange={(e) => setDesc(e.target.value)}
                 placeholder="Describe what happened, when it started, and any room or equipment IDs..."
-                className="w-full px-gutter-md py-2.5 rounded-[8px] bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change ease-state-change"
+                className="w-full px-gutter-md py-2.5 rounded-[8px] bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change ease-state-change disabled:opacity-60"
               />
             </label>
 
@@ -206,7 +246,7 @@ export function SubmitComplaintPage({
               <input
                 ref={fileInputRef}
                 type="file"
-                accept="image/png,image/jpeg,application/pdf"
+                accept="image/png,image/jpeg,image/webp,application/pdf"
                 onChange={handleFileChange}
                 className="sr-only"
               />
@@ -237,6 +277,7 @@ export function SubmitComplaintPage({
                   </div>
                   <button
                     type="button"
+                    disabled={isSubmitting}
                     onClick={() => {
                       setEvidenceFile(null);
                       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -276,7 +317,7 @@ export function SubmitComplaintPage({
                     Drop a photo or screenshot here, or browse files
                   </span>
                   <span className="text-body-sm text-on-surface-variant">
-                    PNG, JPG, or PDF up to 10 MB
+                    PNG, JPG, WEBP, or PDF up to 5 MB
                   </span>
                 </div>
               )}
@@ -301,19 +342,26 @@ export function SubmitComplaintPage({
             <div className="flex items-center justify-end gap-gutter-md pt-gutter-sm border-t border-outline-variant">
               <button
                 type="button"
+                disabled={isSubmitting}
                 onClick={() => onNavigate('dashboard')}
-                className="inline-flex items-center justify-center px-gutter-lg py-3 rounded-[8px] bg-surface-container-lowest text-primary border border-outline-variant font-label hover:bg-surface-container-low transition-colors duration-state-change ease-state-change cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center justify-center px-gutter-lg py-3 rounded-[8px] bg-surface-container-lowest text-primary border border-outline-variant font-label hover:bg-surface-container-low transition-colors duration-state-change ease-state-change cursor-pointer whitespace-nowrap disabled:opacity-60"
               >
                 <span className="text-label-lg">Cancel</span>
               </button>
               <button
                 type="submit"
-                className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-[8px] bg-primary text-on-primary font-label hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change cursor-pointer whitespace-nowrap"
+                disabled={isSubmitting}
+                className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-[8px] bg-primary text-on-primary font-label hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change cursor-pointer whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                <span className="material-symbols-outlined text-body-lg" aria-hidden="true">
-                  send
+                <span
+                  className={`material-symbols-outlined text-body-lg ${isSubmitting ? 'animate-spin' : ''}`}
+                  aria-hidden="true"
+                >
+                  {isSubmitting ? 'progress_activity' : 'send'}
                 </span>
-                <span className="text-label-lg">Submit Complaint</span>
+                <span className="text-label-lg">
+                  {isSubmitting ? 'Submitting...' : 'Submit Complaint'}
+                </span>
               </button>
             </div>
           </form>

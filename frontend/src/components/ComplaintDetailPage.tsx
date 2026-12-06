@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { LAB_HDMI_EVIDENCE_IMAGE } from '../data/mockData';
 import type { AppRoute, Complaint, ComplaintStatus, UserProfile } from '../types';
 import { CampusImage, PriorityBadge, StatusBadge } from './Badges';
@@ -7,6 +7,10 @@ export function ComplaintDetailPage({
   complaint,
   allComplaints,
   user,
+  isLoading = false,
+  error = null,
+  isFallback = false,
+  onRefresh,
   onNavigate,
   onSelectComplaint,
   onUpdateStatus,
@@ -15,27 +19,43 @@ export function ComplaintDetailPage({
   complaint: Complaint;
   allComplaints: Complaint[];
   user: UserProfile;
+  isLoading?: boolean;
+  error?: string | null;
+  isFallback?: boolean;
+  onRefresh?: () => void;
   onNavigate: (route: AppRoute) => void;
   onSelectComplaint: (id: string) => void;
   onUpdateStatus: (
     id: string,
     nextStatus: ComplaintStatus,
     note?: string
-  ) => void;
+  ) => Promise<void> | void;
   onAddComment: (id: string, note: string) => void;
 }) {
   const [staffNote, setStaffNote] = useState(complaint.resolutionNote || '');
+  const [reopenNote, setReopenNote] = useState('');
   const [followUpNote, setFollowUpNote] = useState('');
+  const [isUpdating, setIsUpdating] = useState(false);
   const [feedback, setFeedback] = useState<{
     type: 'success' | 'error';
     text: string;
   } | null>(null);
+
+  useEffect(() => {
+    setStaffNote(complaint.resolutionNote || '');
+    setReopenNote('');
+    setFeedback(null);
+  }, [complaint.id, complaint.resolutionNote]);
 
   const isStaffOrAdmin = user.role === 'staff' || user.role === 'admin';
   const isResolvedStage =
     complaint.status === 'Verify Fix' ||
     complaint.status === 'Verified & Closed';
   const isClosed = complaint.status === 'Verified & Closed';
+
+  const isPdfEvidence =
+    complaint.evidenceName?.toLowerCase().endsWith('.pdf') ||
+    complaint.evidenceUrl?.toLowerCase().endsWith('.pdf');
 
   const stages = [
     {
@@ -84,28 +104,51 @@ export function ComplaintDetailPage({
     },
   ];
 
+  async function runStatusAction(
+    nextStatus: ComplaintStatus,
+    successText: string,
+    note?: string,
+    feedbackType: 'success' | 'error' = 'success'
+  ) {
+    if (isUpdating) return;
+    try {
+      setIsUpdating(true);
+      setFeedback(null);
+      await onUpdateStatus(complaint.id, nextStatus, note);
+      setFeedback({ type: feedbackType, text: successText });
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Status update failed.',
+      });
+    } finally {
+      setIsUpdating(false);
+    }
+  }
+
   function handleVerifyClose() {
-    onUpdateStatus(complaint.id, 'Verified & Closed');
-    setFeedback({
-      type: 'success',
-      text: `Thank you. Resolution verified and ticket ${complaint.id} is now closed.`,
-    });
+    void runStatusAction(
+      'Verified & Closed',
+      `Thank you. Resolution verified and ticket ${complaint.id} is now closed.`
+    );
   }
 
   function handleReopen() {
-    onUpdateStatus(complaint.id, 'Reopened');
-    setFeedback({
-      type: 'error',
-      text: `Ticket ${complaint.id} reopened and returned to ${complaint.department} for follow-up.`,
-    });
+    const note =
+      reopenNote.trim() || 'Issue not resolved yet. Reopened by reporter.';
+    void runStatusAction(
+      'Reopened',
+      `Ticket ${complaint.id} reopened and returned to ${complaint.department} for follow-up.`,
+      note,
+      'error'
+    );
   }
 
   function handleStaffProgress() {
-    onUpdateStatus(complaint.id, 'In Progress');
-    setFeedback({
-      type: 'success',
-      text: `Ticket ${complaint.id} marked as In Progress.`,
-    });
+    void runStatusAction(
+      'In Progress',
+      `Ticket ${complaint.id} marked as In Progress.`
+    );
   }
 
   function handleStaffResolve(e: FormEvent) {
@@ -113,11 +156,11 @@ export function ComplaintDetailPage({
     const note =
       staffNote.trim() ||
       `Resolved by ${complaint.department} and ready for reporter verification.`;
-    onUpdateStatus(complaint.id, 'Verify Fix', note);
-    setFeedback({
-      type: 'success',
-      text: `Ticket ${complaint.id} marked as resolved and sent for reporter verification.`,
-    });
+    void runStatusAction(
+      'Verify Fix',
+      `Ticket ${complaint.id} marked as resolved and sent for reporter verification.`,
+      note
+    );
   }
 
   function handleFollowUpSubmit(e: FormEvent) {
@@ -149,26 +192,44 @@ export function ComplaintDetailPage({
             </span>
           </button>
 
-          <label className="inline-flex items-center gap-gutter-sm">
-            <span className="text-body-sm text-on-surface-variant whitespace-nowrap">
-              Switch ticket:
-            </span>
-            <select
-              aria-label="Switch complaint ticket"
-              value={complaint.id}
-              onChange={(e) => {
-                setFeedback(null);
-                onSelectComplaint(e.target.value);
-              }}
-              className="px-gutter-sm py-1.5 rounded-[8px] bg-surface-container-lowest border border-outline-variant font-mono text-mono-sm text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
-            >
-              {allComplaints.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.id} — {item.status}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="flex flex-wrap items-center gap-gutter-sm">
+            {onRefresh && (
+              <button
+                type="button"
+                onClick={onRefresh}
+                disabled={isLoading}
+                className="inline-flex items-center gap-gutter-xs px-gutter-sm py-1.5 rounded-[8px] bg-surface-container-lowest text-primary border border-outline-variant text-label-sm font-label hover:bg-surface-container-low cursor-pointer disabled:opacity-60"
+              >
+                <span
+                  className={`material-symbols-outlined text-body-md ${isLoading ? 'animate-spin' : ''}`}
+                  aria-hidden="true"
+                >
+                  refresh
+                </span>
+                <span>Refresh</span>
+              </button>
+            )}
+            <label className="inline-flex items-center gap-gutter-sm">
+              <span className="text-body-sm text-on-surface-variant whitespace-nowrap">
+                Switch ticket:
+              </span>
+              <select
+                aria-label="Switch complaint ticket"
+                value={complaint.id}
+                onChange={(e) => {
+                  setFeedback(null);
+                  onSelectComplaint(e.target.value);
+                }}
+                className="px-gutter-sm py-1.5 rounded-[8px] bg-surface-container-lowest border border-outline-variant font-mono text-mono-sm text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+              >
+                {allComplaints.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.id} — {item.status}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-gutter-md">
@@ -183,6 +244,32 @@ export function ComplaintDetailPage({
           <StatusBadge status={complaint.status} />
         </div>
       </div>
+
+      {/* Loading / Error / Fallback Alert */}
+      {(isLoading || error || isFallback) && (
+        <div
+          role={error ? 'alert' : 'status'}
+          className={`rounded-[8px] px-gutter-md py-gutter-sm border border-outline-variant flex items-center gap-gutter-sm ${
+            error
+              ? 'bg-error-container text-on-error-container'
+              : isFallback
+                ? 'bg-accent-container text-on-accent-container'
+                : 'bg-secondary-container text-on-secondary-container'
+          }`}
+        >
+          <span
+            className={`material-symbols-outlined text-body-lg shrink-0 ${isLoading ? 'animate-spin' : ''}`}
+            aria-hidden="true"
+          >
+            {isLoading ? 'progress_activity' : error ? 'error' : 'info'}
+          </span>
+          <span className="text-body-md">
+            {isLoading
+              ? 'Fetching latest complaint details & history...'
+              : error || 'Showing fallback data while tracking endpoints are being connected.'}
+          </span>
+        </div>
+      )}
 
       {/* 5-Stage Complaint Lifecycle Stepper */}
       <section
@@ -267,23 +354,43 @@ export function ComplaintDetailPage({
                   </div>
                 )}
 
+                {!isStaffOrAdmin && (
+                  <label className="flex flex-col gap-gutter-xs">
+                    <span className="font-label text-label-sm text-on-surface-variant">
+                      Reopen reason (only needed if issue is not fixed)
+                    </span>
+                    <input
+                      type="text"
+                      disabled={isUpdating}
+                      value={reopenNote}
+                      onChange={(e) => setReopenNote(e.target.value)}
+                      placeholder="e.g. Wi-Fi still disconnects in Lab 04..."
+                      className="w-full px-gutter-md py-2 rounded-[8px] bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    />
+                  </label>
+                )}
+
                 <footer className="pt-gutter-md border-t border-outline-variant flex flex-wrap items-center justify-end gap-gutter-md">
                   <button
                     type="button"
+                    disabled={isUpdating}
                     onClick={handleReopen}
-                    className="inline-flex items-center justify-center px-gutter-md py-2.5 rounded-[8px] bg-surface-container-lowest text-primary border border-outline-variant font-label hover:bg-surface-container-low transition-colors duration-state-change ease-state-change cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center justify-center px-gutter-md py-2.5 rounded-[8px] bg-surface-container-lowest text-primary border border-outline-variant font-label hover:bg-surface-container-low transition-colors duration-state-change ease-state-change cursor-pointer whitespace-nowrap disabled:opacity-60"
                   >
                     <span className="text-label-lg">Issue Not Fixed</span>
                   </button>
                   <button
                     type="button"
+                    disabled={isUpdating}
                     onClick={handleVerifyClose}
-                    className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-[8px] bg-primary text-on-primary font-label hover:bg-primary-container transition-colors duration-state-change ease-state-change cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-[8px] bg-primary text-on-primary font-label hover:bg-primary-container transition-colors duration-state-change ease-state-change cursor-pointer whitespace-nowrap disabled:opacity-60"
                   >
                     <span className="material-symbols-outlined text-body-lg" aria-hidden="true">
                       check_circle
                     </span>
-                    <span className="text-label-lg">Verify &amp; Close Ticket</span>
+                    <span className="text-label-lg">
+                      {isUpdating ? 'Updating...' : 'Verify & Close Ticket'}
+                    </span>
                   </button>
                 </footer>
               </>
@@ -307,7 +414,11 @@ export function ComplaintDetailPage({
                 {feedback && (
                   <div
                     role="status"
-                    className="rounded-[8px] bg-secondary-container text-on-secondary-container px-gutter-md py-gutter-sm border border-outline-variant flex items-center gap-gutter-sm"
+                    className={`rounded-[8px] px-gutter-md py-gutter-sm border border-outline-variant flex items-center gap-gutter-sm ${
+                      feedback.type === 'error'
+                        ? 'bg-error-container text-on-error-container'
+                        : 'bg-secondary-container text-on-secondary-container'
+                    }`}
                   >
                     <span className="material-symbols-outlined text-body-lg shrink-0" aria-hidden="true">
                       task_alt
@@ -322,10 +433,13 @@ export function ComplaintDetailPage({
                   </span>
                   <button
                     type="button"
+                    disabled={isUpdating}
                     onClick={handleReopen}
-                    className="inline-flex items-center justify-center px-gutter-md py-2 rounded-[8px] bg-surface-container-lowest text-primary border border-outline-variant font-label hover:bg-surface-container-low transition-colors cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center justify-center px-gutter-md py-2 rounded-[8px] bg-surface-container-lowest text-primary border border-outline-variant font-label hover:bg-surface-container-low transition-colors cursor-pointer whitespace-nowrap disabled:opacity-60"
                   >
-                    <span className="text-label-lg">Reopen Ticket</span>
+                    <span className="text-label-lg">
+                      {isUpdating ? 'Reopening...' : 'Reopen Ticket'}
+                    </span>
                   </button>
                 </footer>
               </>
@@ -369,6 +483,7 @@ export function ComplaintDetailPage({
                       </span>
                       <textarea
                         rows={2}
+                        disabled={isUpdating}
                         value={staffNote}
                         onChange={(e) => setStaffNote(e.target.value)}
                         placeholder="Describe the repair or fix completed..."
@@ -379,20 +494,24 @@ export function ComplaintDetailPage({
                       {complaint.status !== 'In Progress' && (
                         <button
                           type="button"
+                          disabled={isUpdating}
                           onClick={handleStaffProgress}
-                          className="inline-flex items-center justify-center px-gutter-md py-2.5 rounded-[8px] bg-surface-container-lowest text-primary border border-outline-variant font-label hover:bg-surface-container-low cursor-pointer whitespace-nowrap"
+                          className="inline-flex items-center justify-center px-gutter-md py-2.5 rounded-[8px] bg-surface-container-lowest text-primary border border-outline-variant font-label hover:bg-surface-container-low cursor-pointer whitespace-nowrap disabled:opacity-60"
                         >
                           <span className="text-label-lg">Mark In Progress</span>
                         </button>
                       )}
                       <button
                         type="submit"
-                        className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-[8px] bg-primary text-on-primary font-label hover:bg-primary-container cursor-pointer whitespace-nowrap"
+                        disabled={isUpdating}
+                        className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-[8px] bg-primary text-on-primary font-label hover:bg-primary-container cursor-pointer whitespace-nowrap disabled:opacity-60"
                       >
                         <span className="material-symbols-outlined text-body-lg" aria-hidden="true">
                           check_circle
                         </span>
-                        <span className="text-label-lg">Mark as Resolved</span>
+                        <span className="text-label-lg">
+                          {isUpdating ? 'Saving...' : 'Mark as Resolved'}
+                        </span>
                       </button>
                     </div>
                   </form>
@@ -484,7 +603,7 @@ export function ComplaintDetailPage({
           {complaint.hasEvidence && (
             <div className="pt-gutter-sm border-t border-outline-variant flex flex-col gap-gutter-xs">
               <span className="text-label-sm text-on-surface-variant">Attached Evidence</span>
-              {complaint.evidenceUrl || complaint.id === 'SCMS-2026-0142' ? (
+              {!isPdfEvidence && (complaint.evidenceUrl || complaint.id === 'SCMS-2026-0142') ? (
                 <CampusImage
                   src={complaint.evidenceUrl || LAB_HDMI_EVIDENCE_IMAGE}
                   alt={`${complaint.title} evidence photo`}
@@ -492,13 +611,25 @@ export function ComplaintDetailPage({
                   className="w-full h-40 object-cover rounded-[8px] border border-outline-variant"
                 />
               ) : (
-                <div className="rounded-[8px] bg-surface-container-low border border-outline-variant p-gutter-md flex items-center gap-gutter-sm">
-                  <span className="material-symbols-outlined text-primary" aria-hidden="true">
-                    description
-                  </span>
-                  <span className="text-body-sm text-on-surface truncate">
-                    {complaint.evidenceName || 'Attached document'}
-                  </span>
+                <div className="rounded-[8px] bg-surface-container-low border border-outline-variant p-gutter-md flex items-center justify-between gap-gutter-sm">
+                  <div className="flex items-center gap-gutter-sm min-w-0">
+                    <span className="material-symbols-outlined text-primary shrink-0" aria-hidden="true">
+                      description
+                    </span>
+                    <span className="text-body-sm text-on-surface truncate">
+                      {complaint.evidenceName || 'Attached document'}
+                    </span>
+                  </div>
+                  {complaint.evidenceUrl && (
+                    <a
+                      href={complaint.evidenceUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-label-sm font-label text-primary hover:underline shrink-0"
+                    >
+                      Open
+                    </a>
+                  )}
                 </div>
               )}
             </div>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { CampusImage } from './components/Badges';
 import { ComplaintDetailPage } from './components/ComplaintDetailPage';
 import { DashboardPage } from './components/DashboardPage';
@@ -14,10 +14,26 @@ import {
   formatCurrentTimestamp,
 } from './data/mockData';
 import {
+  ApiError,
+  getAdminComplaints,
+  getAssignedComplaints,
+  getComplaint,
+  getComplaintHistory,
+  getMyComplaints,
+  getMyProfile,
+  getToken,
+  isEndpointUnavailableError,
   loginApi,
+  mapDbComplaintToFrontend,
+  parseNumericComplaintId,
   registerApi,
-  saveToken,
   removeToken,
+  reopenComplaint,
+  resolveComplaint,
+  saveToken,
+  submitComplaint,
+  verifyComplaint,
+  type AuthUserDto,
 } from './services/api';
 import type {
   AppRoute,
@@ -34,6 +50,24 @@ const STORAGE_KEYS = {
   route: 'cinec_scms_route_v1',
   selectedId: 'cinec_scms_selected_id_v1',
 };
+
+function mapBackendRole(roleStr?: string): UserRole {
+  const upper = String(roleStr || 'USER').toUpperCase();
+  if (upper === 'ADMIN') return 'admin';
+  if (upper === 'STAFF') return 'staff';
+  return 'student';
+}
+
+function mapAuthUserToProfile(dto: AuthUserDto): UserProfile {
+  return {
+    name: dto.fullName,
+    shortId: dto.registrationNo || `USR-${dto.id}`,
+    fullId: dto.registrationNo || `USR-${dto.id}`,
+    email: dto.email,
+    role: mapBackendRole(dto.role),
+    faculty: dto.faculty || 'CINEC Campus',
+  };
+}
 
 function loadStoredComplaints(): Complaint[] {
   try {
@@ -56,25 +90,6 @@ function loadStoredUser(): UserProfile {
   }
 }
 
-function loadStoredRoute(): AppRoute {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEYS.route);
-    if (
-      raw === 'login' ||
-      raw === 'register' ||
-      raw === 'dashboard' ||
-      raw === 'submit' ||
-      raw === 'detail' ||
-      raw === 'queue'
-    ) {
-      return raw;
-    }
-    return 'login';
-  } catch {
-    return 'login';
-  }
-}
-
 export default function App() {
   const [route, setRoute] = useState<AppRoute>('login');
   const [user, setUser] = useState<UserProfile>(loadStoredUser);
@@ -86,6 +101,16 @@ export default function App() {
       return 'SCMS-2026-0142';
     }
   });
+
+  const [isRestoringSession, setIsRestoringSession] = useState<boolean>(() =>
+    Boolean(getToken())
+  );
+  const [isLoadingList, setIsLoadingList] = useState(false);
+  const [listError, setListError] = useState<string | null>(null);
+  const [isFallbackMode, setIsFallbackMode] = useState(false);
+
+  const [isLoadingDetail, setIsLoadingDetail] = useState(false);
+  const [detailError, setDetailError] = useState<string | null>(null);
 
   useEffect(() => {
     try {
@@ -119,110 +144,213 @@ export default function App() {
     }
   }, [selectedId]);
 
+  const handleUnauthorized = useCallback(() => {
+    removeToken();
+    setUser(DEMO_USERS.student);
+    setRoute('login');
+  }, []);
+
+  const fetchComplaintsForRole = useCallback(
+    async (role: UserRole) => {
+      if (!getToken()) return;
+      setIsLoadingList(true);
+      setListError(null);
+
+      try {
+        const res =
+          role === 'staff'
+            ? await getAssignedComplaints()
+            : role === 'admin'
+              ? await getAdminComplaints()
+              : await getMyComplaints();
+
+        const rawList = Array.isArray(res?.data)
+          ? res.data
+          : Array.isArray(res)
+            ? res
+            : [];
+
+        const mapped = rawList.map((row: any) => mapDbComplaintToFrontend(row));
+        setComplaints(mapped);
+        setIsFallbackMode(false);
+        if (mapped.length > 0) {
+          setSelectedId((prev) =>
+            mapped.some((c) => c.id === prev) ? prev : mapped[0].id
+          );
+        }
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 401) {
+          handleUnauthorized();
+          return;
+        }
+        if (isEndpointUnavailableError(err)) {
+          setIsFallbackMode(true);
+          setListError(
+            'Live backend endpoint unavailable for this view — showing mockData fallback.'
+          );
+          setComplaints((prev) =>
+            prev.length > 0 ? prev : INITIAL_COMPLAINTS
+          );
+        } else {
+          setListError(
+            err instanceof Error ? err.message : 'Failed to load complaints.'
+          );
+        }
+      } finally {
+        setIsLoadingList(false);
+      }
+    },
+    [handleUnauthorized]
+  );
+
+  const loadComplaintDetail = useCallback(
+    async (formattedId: string) => {
+      const numericId = parseNumericComplaintId(formattedId);
+      if (!numericId || !getToken()) return;
+
+      setIsLoadingDetail(true);
+      setDetailError(null);
+
+      try {
+        const [detailRes, historyRes] = await Promise.all([
+          getComplaint(numericId),
+          getComplaintHistory(numericId).catch((err) => {
+            if (isEndpointUnavailableError(err)) return { data: [] };
+            throw err;
+          }),
+        ]);
+
+        const detailRow = detailRes?.data ?? detailRes;
+        if (!detailRow) return;
+
+        const historyRows = Array.isArray(historyRes?.data)
+          ? historyRes.data
+          : Array.isArray(historyRes)
+            ? historyRes
+            : [];
+
+        const mapped = mapDbComplaintToFrontend(detailRow, historyRows);
+
+        setComplaints((prev) => {
+          const exists = prev.some((c) => c.id === mapped.id);
+          if (!exists) return [mapped, ...prev];
+          return prev.map((c) => (c.id === mapped.id ? mapped : c));
+        });
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 401) {
+          handleUnauthorized();
+          return;
+        }
+        if (!isEndpointUnavailableError(err)) {
+          setDetailError(
+            err instanceof Error ? err.message : 'Unable to load complaint details.'
+          );
+        }
+      } finally {
+        setIsLoadingDetail(false);
+      }
+    },
+    [handleUnauthorized]
+  );
+
+  // Restore session from localStorage["scms_token"] on refresh
+  useEffect(() => {
+    const token = getToken();
+    if (!token) {
+      setIsRestoringSession(false);
+      return;
+    }
+
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await getMyProfile();
+        if (cancelled) return;
+        const profile = mapAuthUserToProfile(res.user);
+        setUser(profile);
+        setRoute((current) => {
+          if (current === 'login' || current === 'register') {
+            return profile.role === 'student' ? 'dashboard' : 'queue';
+          }
+          return current;
+        });
+        await fetchComplaintsForRole(profile.role);
+      } catch (err) {
+        if (cancelled) return;
+        if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+          handleUnauthorized();
+        } else {
+          // Backend offline: stay on stored view with fallback data
+          setIsFallbackMode(true);
+        }
+      } finally {
+        if (!cancelled) setIsRestoringSession(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [fetchComplaintsForRole, handleUnauthorized]);
+
   const selectedComplaint =
-    complaints.find((c) => c.id === selectedId) || complaints[0];
+    complaints.find((c) => c.id === selectedId) ||
+    complaints[0] ||
+    INITIAL_COMPLAINTS[0];
 
-  
+  async function handleLogin(
+    _selectedRole: UserRole,
+    identifier: string,
+    password: string,
+    _rememberDevice: boolean
+  ) {
+    const result = await loginApi({ identifier, password });
+    saveToken(result.token);
 
-async function handleLogin(
-  _selectedRole: UserRole,
-  identifier: string,
-  password: string,
-  _rememberDevice: boolean
-) {
-  const result = await loginApi({
-    identifier,
-    password,
-  });
+    const loggedUser = mapAuthUserToProfile(result.user);
+    setUser(loggedUser);
+    setRoute(loggedUser.role === 'student' ? 'dashboard' : 'queue');
+    await fetchComplaintsForRole(loggedUser.role);
+  }
 
-  saveToken(result.token);
+  async function handleRegister(data: {
+    name: string;
+    regId: string;
+    email: string;
+    password: string;
+    role: UserRole;
+    faculty: string;
+  }) {
+    await registerApi({
+      fullName: data.name,
+      registrationNo: data.regId,
+      email: data.email,
+      faculty: data.faculty,
+      accountType: data.role === 'staff' ? 'staff' : 'student',
+      password: data.password,
+    });
 
-  const backendRole = result.user.role.toUpperCase();
+    const result = await loginApi({
+      identifier: data.email,
+      password: data.password,
+    });
 
-  const role: UserRole =
-    backendRole === 'ADMIN'
-      ? 'admin'
-      : backendRole === 'STAFF'
-        ? 'staff'
-        : 'student';
+    saveToken(result.token);
 
-  const loggedUser: UserProfile = {
-    name: result.user.fullName,
-    shortId: String(result.user.id),
-    fullId: result.user.registrationNo,
-    email: result.user.email,
-    role,
-    faculty: result.user.faculty,
-  };
-
-  setUser(loggedUser);
-
-  setRoute(
-    role === 'student' ? 'dashboard' : 'queue'
-  );
-}
-
-
-
- 
-
-async function handleRegister(data: {
-  name: string;
-  regId: string;
-  email: string;
-  password: string;
-  role: UserRole;
-  faculty: string;
-}) {
-  // Register account
-  await registerApi({
-    fullName: data.name,
-    registrationNo: data.regId,
-    email: data.email,
-    faculty: data.faculty,
-    accountType: data.role === 'staff' ? 'staff' : 'student',
-    password: data.password,
-  });
-
-  // Automatically login after registration
-  const result = await loginApi({
-    identifier: data.email,
-    password: data.password,
-  });
-
-  saveToken(result.token);
-
-  const backendRole = result.user.role.toUpperCase();
-
-  const role: UserRole =
-    backendRole === 'STAFF' ? 'staff' : 'student';
-
-  const loggedUser: UserProfile = {
-    name: result.user.fullName,
-    shortId: String(result.user.id),
-    fullId: result.user.registrationNo,
-    email: result.user.email,
-    role,
-    faculty: result.user.faculty,
-  };
-
-  setUser(loggedUser);
-
-  setRoute(
-    role === 'student' ? 'dashboard' : 'queue'
-  );
-}
-
-
-  
-
+    const loggedUser = mapAuthUserToProfile(result.user);
+    setUser(loggedUser);
+    setRoute(loggedUser.role === 'student' ? 'dashboard' : 'queue');
+    await fetchComplaintsForRole(loggedUser.role);
+  }
 
   function handleSelectComplaint(id: string) {
     setSelectedId(id);
+    setDetailError(null);
     setRoute('detail');
+    void loadComplaintDetail(id);
   }
 
-  function handleCreateComplaint(payload: {
+  async function handleCreateComplaint(payload: {
     title: string;
     description: string;
     location: string;
@@ -230,59 +358,95 @@ async function handleRegister(data: {
     department: string;
     assignedStaff: string;
     priority: ComplaintPriority;
+    file?: File;
     evidenceUrl?: string;
     evidenceName?: string;
-  }): string {
-    const maxNum = complaints.reduce((max, c) => {
-      const match = c.id.match(/(\d+)$/);
-      const num = match ? Number.parseInt(match[1], 10) : 142;
-      return Math.max(max, num);
-    }, 142);
-    const newId = `SCMS-2026-${String(maxNum + 1).padStart(4, '0')}`;
-    const timestamp = formatCurrentTimestamp();
-    const dateShort = timestamp.split('•')[0].trim();
+  }): Promise<string> {
+    const formData = new FormData();
+    formData.append('title', payload.title);
+    formData.append('description', payload.description);
+    formData.append('location', payload.location);
+    formData.append('category', payload.category);
+    formData.append('priority', payload.priority.toUpperCase());
+    if (payload.file) {
+      formData.append('attachment', payload.file);
+    }
 
-    const newItem: Complaint = {
-      id: newId,
-      title: payload.title,
-      description: payload.description,
-      location: payload.location,
-      category: payload.category,
-      department: payload.department,
-      priority: payload.priority,
-      status: 'Assigned',
-      submittedAt: dateShort,
-      reporter: `${user.name} (${user.shortId})`,
-      assignedStaff: payload.assignedStaff,
-      resolutionNote: '',
-      hasEvidence: Boolean(payload.evidenceUrl || payload.evidenceName),
-      evidenceUrl: payload.evidenceUrl,
-      evidenceName: payload.evidenceName,
-      timeline: [
-        {
-          icon: 'assignment_ind',
-          title: `Auto-assigned to ${payload.department} (${payload.priority} Priority)`,
-          detail: `SCMS classified under ${payload.category} based on location and impact level.`,
-          time: timestamp,
-        },
-        {
-          icon: 'note_add',
-          title: `Submitted by ${user.name}`,
-          detail: payload.description,
-          time: timestamp,
-        },
-      ],
-    };
+    try {
+      const res = await submitComplaint(formData);
+      const created = mapDbComplaintToFrontend(res.data ?? res);
 
-    setComplaints((prev) => [newItem, ...prev]);
-    setSelectedId(newId);
-    window.setTimeout(() => {
-      setRoute('detail');
-    }, 350);
-    return newId;
+      setComplaints((prev) => [created, ...prev]);
+      setIsFallbackMode(false);
+      setSelectedId(created.id);
+
+      // Refresh from DB so joined fields (department_name, created_at) match
+      void fetchComplaintsForRole(user.role);
+
+      window.setTimeout(() => {
+        setRoute('detail');
+      }, 300);
+
+      return created.id;
+    } catch (err) {
+      if (err instanceof ApiError && !isEndpointUnavailableError(err)) {
+        if (err.status === 401) handleUnauthorized();
+        throw err;
+      }
+
+      // Fallback to mockData mode when backend is unreachable
+      setIsFallbackMode(true);
+      const maxNum = complaints.reduce((max, c) => {
+        const match = c.id.match(/(\d+)$/);
+        const num = match ? Number.parseInt(match[1], 10) : 142;
+        return Math.max(max, num);
+      }, 142);
+      const newId = `SCMS-2026-${String(maxNum + 1).padStart(4, '0')}`;
+      const timestamp = formatCurrentTimestamp();
+      const dateShort = timestamp.split('•')[0].trim();
+
+      const newItem: Complaint = {
+        id: newId,
+        title: payload.title,
+        description: payload.description,
+        location: payload.location,
+        category: payload.category,
+        department: payload.department,
+        priority: payload.priority,
+        status: 'Assigned',
+        submittedAt: dateShort,
+        reporter: `${user.name} (${user.shortId})`,
+        assignedStaff: payload.assignedStaff,
+        resolutionNote: '',
+        hasEvidence: Boolean(payload.evidenceUrl || payload.evidenceName),
+        evidenceUrl: payload.evidenceUrl,
+        evidenceName: payload.evidenceName,
+        timeline: [
+          {
+            icon: 'assignment_ind',
+            title: `Auto-assigned to ${payload.department} (${payload.priority} Priority)`,
+            detail: `SCMS classified under ${payload.category} based on location and impact level.`,
+            time: timestamp,
+          },
+          {
+            icon: 'note_add',
+            title: `Submitted by ${user.name}`,
+            detail: payload.description,
+            time: timestamp,
+          },
+        ],
+      };
+
+      setComplaints((prev) => [newItem, ...prev]);
+      setSelectedId(newId);
+      window.setTimeout(() => {
+        setRoute('detail');
+      }, 350);
+      return newId;
+    }
   }
 
-  function handleUpdateStatus(
+  function applyLocalStatusUpdate(
     id: string,
     nextStatus: ComplaintStatus,
     note?: string
@@ -310,7 +474,8 @@ async function handleRegister(data: {
           timelineEntry = {
             icon: 'replay',
             title: `Reopened by ${user.name}`,
-            detail: `Returned to ${c.department} for follow-up inspection.`,
+            detail:
+              note || `Returned to ${c.department} for follow-up inspection.`,
             time: timestamp,
           };
         } else if (nextStatus === 'In Progress') {
@@ -340,6 +505,44 @@ async function handleRegister(data: {
     );
   }
 
+  async function handleUpdateStatus(
+    id: string,
+    nextStatus: ComplaintStatus,
+    note?: string
+  ) {
+    const numericId = parseNumericComplaintId(id);
+
+    if (numericId && getToken()) {
+      try {
+        if (nextStatus === 'Verified & Closed') {
+          await verifyComplaint(numericId);
+        } else if (nextStatus === 'Reopened') {
+          await reopenComplaint(
+            numericId,
+            note?.trim() || 'Reopened by reporter: issue not resolved.'
+          );
+        } else if (nextStatus === 'Verify Fix') {
+          await resolveComplaint(
+            numericId,
+            note?.trim() || 'Resolved and ready for reporter verification.'
+          );
+        }
+
+        applyLocalStatusUpdate(id, nextStatus, note);
+        await loadComplaintDetail(id);
+        return;
+      } catch (err) {
+        if (err instanceof ApiError && !isEndpointUnavailableError(err)) {
+          if (err.status === 401) handleUnauthorized();
+          throw err;
+        }
+        setIsFallbackMode(true);
+      }
+    }
+
+    applyLocalStatusUpdate(id, nextStatus, note);
+  }
+
   function handleAddComment(id: string, note: string) {
     const timestamp = formatCurrentTimestamp();
     setComplaints((prev) =>
@@ -363,6 +566,19 @@ async function handleRegister(data: {
 
   const isAuth = route === 'login' || route === 'register';
 
+  if (isRestoringSession) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-surface text-on-surface gap-gutter-sm">
+        <span className="material-symbols-outlined text-primary text-[36px] animate-spin">
+          progress_activity
+        </span>
+        <p className="text-body-md text-on-surface-variant">
+          Restoring your SCMS session...
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col justify-between bg-surface text-on-surface">
       {isAuth ? (
@@ -372,11 +588,7 @@ async function handleRegister(data: {
           route={route}
           user={user}
           onNavigate={setRoute}
-          onLogout={() => {
-  removeToken();
-  setUser(DEMO_USERS.student);
-  setRoute('login');
-}}
+          onLogout={handleUnauthorized}
         />
       )}
 
@@ -403,6 +615,10 @@ async function handleRegister(data: {
           {route === 'dashboard' && (
             <DashboardPage
               complaints={complaints}
+              isLoading={isLoadingList}
+              error={listError}
+              isFallback={isFallbackMode}
+              onRefresh={() => void fetchComplaintsForRole(user.role)}
               onNavigate={setRoute}
               onSelectComplaint={handleSelectComplaint}
             />
@@ -418,6 +634,10 @@ async function handleRegister(data: {
               complaint={selectedComplaint}
               allComplaints={complaints}
               user={user}
+              isLoading={isLoadingDetail}
+              error={detailError}
+              isFallback={isFallbackMode}
+              onRefresh={() => void loadComplaintDetail(selectedComplaint.id)}
               onNavigate={setRoute}
               onSelectComplaint={handleSelectComplaint}
               onUpdateStatus={handleUpdateStatus}
@@ -427,6 +647,10 @@ async function handleRegister(data: {
           {route === 'queue' && (
             <DepartmentQueuePage
               complaints={complaints}
+              isLoading={isLoadingList}
+              error={listError}
+              isFallback={isFallbackMode}
+              onRefresh={() => void fetchComplaintsForRole(user.role)}
               onSelectComplaint={handleSelectComplaint}
             />
           )}
