@@ -32,7 +32,12 @@ export function LoginPage({
   onLogin,
 }: {
   onNavigate: (route: AppRoute) => void;
-  onLogin: (role: UserRole, identifier: string, rememberDevice: boolean) => void;
+  onLogin: (
+  role: UserRole,
+  identifier: string,
+  password: string,
+  rememberDevice: boolean
+) => Promise<void>;
 }) {
   const [role, setRole] = useState<UserRole>('student');
   const [identifier, setIdentifier] = useState('');
@@ -64,23 +69,41 @@ export function LoginPage({
     });
   }
 
-  function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-    if (!identifier.trim() || !password.trim()) {
-      setFeedback({
-        type: 'error',
-        text: 'Please enter both your CINEC identifier and password.',
-      });
-      return;
-    }
+  
+async function handleSubmit(e: FormEvent) {
+  e.preventDefault();
+
+  if (!identifier.trim() || !password.trim()) {
+    setFeedback({
+      type: 'error',
+      text: 'Please enter your email and password.',
+    });
+    return;
+  }
+
+  try {
     setFeedback({
       type: 'info',
-      text: `Credentials verified for ${role} portal (${DEMO_USERS[role].name}). Redirecting...`,
+      text: 'Connecting to server...',
     });
-    window.setTimeout(() => {
-      onLogin(role, identifier.trim(), rememberDevice);
-    }, 280);
+
+    await onLogin(
+      role,
+      identifier.trim(),
+      password,
+      rememberDevice
+    );
+
+  } catch (error) {
+    setFeedback({
+      type: 'error',
+      text: error instanceof Error
+        ? error.message
+        : 'Login failed. Please try again.',
+    });
   }
+}
+
 
   return (
     <main className="relative flex-1 flex items-center justify-center px-gutter-lg py-gutter-xl overflow-hidden">

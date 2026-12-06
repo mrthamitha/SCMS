@@ -16,7 +16,11 @@ const {
 const router = express.Router();
 
 // Departments
-router.get("/departments", authenticateToken, getDepartments);
+router.get(
+  "/departments",
+  authenticateToken,
+  getDepartments
+);
 
 router.post(
   "/departments",

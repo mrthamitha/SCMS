@@ -16,13 +16,15 @@ export function RegisterPage({
   onRegister,
 }: {
   onNavigate: (route: AppRoute) => void;
-  onRegister: (data: {
-    name: string;
-    regId: string;
-    email: string;
-    role: UserRole;
-    faculty: string;
-  }) => void;
+ onRegister: (data: {
+  name: string;
+  regId: string;
+  email: string;
+  password: string;
+  role: UserRole;
+  faculty: string;
+}) => Promise<void>;
+ 
 }) {
   const [role, setRole] = useState<'student' | 'staff'>('student');
   const [name, setName] = useState('');
@@ -39,7 +41,7 @@ export function RegisterPage({
     text: string;
   } | null>(null);
 
-  function handleSubmit(e: FormEvent) {
+ async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!name.trim() || !regId.trim() || !email.trim() || !faculty || !password) {
       setFeedback({
@@ -70,20 +72,30 @@ export function RegisterPage({
       return;
     }
 
-    setFeedback({
-      type: 'info',
-      text: `Account created for ${name.trim()} (${regId.trim()}). Redirecting to portal...`,
-    });
+try {
+  await onRegister({
+    name: name.trim(),
+    regId: regId.trim(),
+    email: email.trim(),
+    password,
+    role,
+    faculty: FACULTY_LABELS[faculty] ?? 'Faculty of Computing',
+  });
 
-    window.setTimeout(() => {
-      onRegister({
-        name: name.trim(),
-        regId: regId.trim(),
-        email: email.trim(),
-        role,
-        faculty: FACULTY_LABELS[faculty] ?? 'Faculty of Computing',
-      });
-    }, 350);
+  setFeedback({
+    type: 'info',
+    text: 'Registration successful!',
+  });
+
+} catch (error) {
+  setFeedback({
+    type: 'error',
+    text: error instanceof Error
+      ? error.message
+      : 'Registration failed. Please try again.',
+  });
+}
+
   }
 
   return (

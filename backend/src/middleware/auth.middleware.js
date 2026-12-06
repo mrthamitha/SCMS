@@ -39,7 +39,7 @@ function authenticateToken(req, res, next) {
   }
 }
 
-// Check whether the logged-in user has an allowed role
+// Role authorization middleware
 function requireRole(...allowedRoles) {
   return (req, res, next) => {
     if (!req.user) {
