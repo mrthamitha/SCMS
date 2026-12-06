@@ -13,6 +13,12 @@ import {
   INITIAL_COMPLAINTS,
   formatCurrentTimestamp,
 } from './data/mockData';
+import {
+  loginApi,
+  registerApi,
+  saveToken,
+  removeToken,
+} from './services/api';
 import type {
   AppRoute,
   Complaint,
@@ -70,7 +76,7 @@ function loadStoredRoute(): AppRoute {
 }
 
 export default function App() {
-  const [route, setRoute] = useState<AppRoute>(loadStoredRoute);
+  const [route, setRoute] = useState<AppRoute>('login');
   const [user, setUser] = useState<UserProfile>(loadStoredUser);
   const [complaints, setComplaints] = useState<Complaint[]>(loadStoredComplaints);
   const [selectedId, setSelectedId] = useState<string>(() => {
@@ -116,39 +122,100 @@ export default function App() {
   const selectedComplaint =
     complaints.find((c) => c.id === selectedId) || complaints[0];
 
-  function handleLogin(role: UserRole, identifier: string) {
-    const base = DEMO_USERS[role];
-    const cleanId = identifier.trim();
-    const shortId = cleanId.includes('@')
-      ? base.shortId
-      : cleanId.length > 11
-        ? cleanId.slice(-9)
-        : cleanId;
-    setUser({
-      ...base,
-      shortId,
-      fullId: cleanId,
-    });
-    setRoute(role === 'staff' || role === 'admin' ? 'queue' : 'dashboard');
-  }
+  
 
-  function handleRegister(data: {
-    name: string;
-    regId: string;
-    email: string;
-    role: UserRole;
-    faculty: string;
-  }) {
-    setUser({
-      name: data.name,
-      shortId: data.regId.length > 11 ? data.regId.slice(-9) : data.regId,
-      fullId: data.regId,
-      email: data.email,
-      role: data.role,
-      faculty: data.faculty,
-    });
-    setRoute(data.role === 'staff' ? 'queue' : 'dashboard');
-  }
+async function handleLogin(
+  _selectedRole: UserRole,
+  identifier: string,
+  password: string,
+  _rememberDevice: boolean
+) {
+  const result = await loginApi({
+    identifier,
+    password,
+  });
+
+  saveToken(result.token);
+
+  const backendRole = result.user.role.toUpperCase();
+
+  const role: UserRole =
+    backendRole === 'ADMIN'
+      ? 'admin'
+      : backendRole === 'STAFF'
+        ? 'staff'
+        : 'student';
+
+  const loggedUser: UserProfile = {
+    name: result.user.fullName,
+    shortId: String(result.user.id),
+    fullId: result.user.registrationNo,
+    email: result.user.email,
+    role,
+    faculty: result.user.faculty,
+  };
+
+  setUser(loggedUser);
+
+  setRoute(
+    role === 'student' ? 'dashboard' : 'queue'
+  );
+}
+
+
+
+ 
+
+async function handleRegister(data: {
+  name: string;
+  regId: string;
+  email: string;
+  password: string;
+  role: UserRole;
+  faculty: string;
+}) {
+  // Register account
+  await registerApi({
+    fullName: data.name,
+    registrationNo: data.regId,
+    email: data.email,
+    faculty: data.faculty,
+    accountType: data.role === 'staff' ? 'staff' : 'student',
+    password: data.password,
+  });
+
+  // Automatically login after registration
+  const result = await loginApi({
+    identifier: data.email,
+    password: data.password,
+  });
+
+  saveToken(result.token);
+
+  const backendRole = result.user.role.toUpperCase();
+
+  const role: UserRole =
+    backendRole === 'STAFF' ? 'staff' : 'student';
+
+  const loggedUser: UserProfile = {
+    name: result.user.fullName,
+    shortId: String(result.user.id),
+    fullId: result.user.registrationNo,
+    email: result.user.email,
+    role,
+    faculty: result.user.faculty,
+  };
+
+  setUser(loggedUser);
+
+  setRoute(
+    role === 'student' ? 'dashboard' : 'queue'
+  );
+}
+
+
+  
+
 
   function handleSelectComplaint(id: string) {
     setSelectedId(id);
@@ -305,7 +372,11 @@ export default function App() {
           route={route}
           user={user}
           onNavigate={setRoute}
-          onLogout={() => setRoute('login')}
+          onLogout={() => {
+  removeToken();
+  setUser(DEMO_USERS.student);
+  setRoute('login');
+}}
         />
       )}
 

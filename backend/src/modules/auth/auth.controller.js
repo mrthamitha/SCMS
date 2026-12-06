@@ -1,35 +1,87 @@
 
+
 const { registerUser, loginUser } = require("./auth.service");
+
+// =====================================
+// REGISTER
+// =====================================
 
 async function register(req, res) {
   try {
-    const { fullName, email, password } = req.body;
+    const {
+      fullName,
+      registrationNo,
+      email,
+      faculty,
+      accountType,
+      password
+    } = req.body;
+
+    // Required fields
+    if (
+      !fullName ||
+      !registrationNo ||
+      !email ||
+      !faculty ||
+      !accountType ||
+      !password
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "All registration fields are required."
+      });
+    }
 
     if (
       typeof fullName !== "string" ||
+      typeof registrationNo !== "string" ||
       typeof email !== "string" ||
+      typeof faculty !== "string" ||
       typeof password !== "string"
     ) {
       return res.status(400).json({
         success: false,
-        message: "Full name, email and password are required."
+        message: "Invalid registration data."
       });
     }
 
-    if (fullName.trim().length < 2 || fullName.trim().length > 100) {
+    if (!["student", "staff"].includes(accountType)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid account type."
+      });
+    }
+
+    if (fullName.trim().length < 2 ||
+        fullName.trim().length > 100) {
       return res.status(400).json({
         success: false,
         message: "Full name must be between 2 and 100 characters."
       });
     }
 
+    if (registrationNo.trim().length > 100) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid registration number."
+      });
+    }
+
     const normalizedEmail = email.trim().toLowerCase();
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    if (!emailPattern.test(normalizedEmail) || normalizedEmail.length > 255) {
+    if (!emailPattern.test(normalizedEmail) ||
+        normalizedEmail.length > 255) {
       return res.status(400).json({
         success: false,
         message: "Please enter a valid email address."
+      });
+    }
+
+    if (faculty.trim().length > 150) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid faculty name."
       });
     }
 
@@ -42,7 +94,10 @@ async function register(req, res) {
 
     const user = await registerUser({
       fullName,
+      registrationNo,
       email: normalizedEmail,
+      faculty,
+      accountType,
       password
     });
 
@@ -51,6 +106,7 @@ async function register(req, res) {
       message: "Registration successful.",
       user
     });
+
   } catch (error) {
     if (error.statusCode === 409) {
       return res.status(409).json({
@@ -59,7 +115,7 @@ async function register(req, res) {
       });
     }
 
-    console.error("Registration error:", error.message);
+    console.error("Registration error:", error);
 
     return res.status(500).json({
       success: false,
@@ -68,30 +124,39 @@ async function register(req, res) {
   }
 }
 
+// =====================================
+// LOGIN
+// =====================================
+
 async function login(req, res) {
   try {
-    const { email, password } = req.body;
+    const identifier = req.body.identifier || req.body.email;
+    const { password } = req.body;
 
     if (
-      typeof email !== "string" ||
+      typeof identifier !== "string" ||
       typeof password !== "string" ||
-      !email.trim() ||
+      !identifier.trim() ||
       !password
     ) {
       return res.status(400).json({
         success: false,
-        message: "Email and password are required."
+        message: "Email or registration number and password are required."
       });
     }
 
-    if (email.trim().length > 255 || password.length > 72) {
+    if (identifier.trim().length > 255 ||
+        password.length > 72) {
       return res.status(400).json({
         success: false,
-        message: "Invalid email or password."
+        message: "Invalid login details."
       });
     }
 
-    const result = await loginUser({ email, password });
+    const result = await loginUser({
+      identifier,
+      password
+    });
 
     return res.status(200).json({
       success: true,
@@ -99,15 +164,17 @@ async function login(req, res) {
       token: result.token,
       user: result.user
     });
+
   } catch (error) {
-    if (error.statusCode === 401 || error.statusCode === 403) {
+    if (error.statusCode === 401 ||
+        error.statusCode === 403) {
       return res.status(error.statusCode).json({
         success: false,
         message: error.message
       });
     }
 
-    console.error("Login error:", error.message);
+    console.error("Login error:", error);
 
     return res.status(500).json({
       success: false,
@@ -116,4 +183,7 @@ async function login(req, res) {
   }
 }
 
-module.exports = { register, login };
+module.exports = {
+  register,
+  login
+};
