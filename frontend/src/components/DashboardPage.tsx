@@ -6,10 +6,18 @@ type DashboardFilter = 'all' | 'active' | 'verify' | 'closed';
 
 export function DashboardPage({
   complaints,
+  isLoading = false,
+  error = null,
+  isFallback = false,
+  onRefresh,
   onNavigate,
   onSelectComplaint,
 }: {
   complaints: Complaint[];
+  isLoading?: boolean;
+  error?: string | null;
+  isFallback?: boolean;
+  onRefresh?: () => void;
   onNavigate: (route: AppRoute) => void;
   onSelectComplaint: (id: string) => void;
 }) {
@@ -45,17 +53,65 @@ export function DashboardPage({
             Track your submitted campus complaints, automatic department routing, and pending verifications.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => onNavigate('submit')}
-          className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-[8px] bg-primary text-on-primary font-label hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change self-start sm:self-auto whitespace-nowrap shrink-0 cursor-pointer"
-        >
-          <span className="material-symbols-outlined text-body-lg" aria-hidden="true">
-            add_circle
-          </span>
-          <span className="text-label-lg">Submit New Complaint</span>
-        </button>
+        <div className="flex items-center gap-gutter-sm self-start sm:self-auto">
+          {onRefresh && (
+            <button
+              type="button"
+              onClick={onRefresh}
+              disabled={isLoading}
+              className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-3 rounded-[8px] bg-surface-container-lowest text-primary border border-outline-variant font-label hover:bg-surface-container-low transition-colors cursor-pointer whitespace-nowrap disabled:opacity-60"
+            >
+              <span
+                className={`material-symbols-outlined text-body-lg ${isLoading ? 'animate-spin' : ''}`}
+                aria-hidden="true"
+              >
+                refresh
+              </span>
+              <span className="text-label-lg">Refresh</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => onNavigate('submit')}
+            className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-[8px] bg-primary text-on-primary font-label hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <span className="material-symbols-outlined text-body-lg" aria-hidden="true">
+              add_circle
+            </span>
+            <span className="text-label-lg">Submit New Complaint</span>
+          </button>
+        </div>
       </div>
+
+      {/* Loading / Error / Fallback Banner */}
+      {(error || isFallback) && (
+        <div
+          role={error && !isFallback ? 'alert' : 'status'}
+          className={`rounded-[8px] px-gutter-md py-gutter-sm border border-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm ${
+            isFallback
+              ? 'bg-accent-container text-on-accent-container'
+              : 'bg-error-container text-on-error-container'
+          }`}
+        >
+          <div className="flex items-center gap-gutter-sm">
+            <span className="material-symbols-outlined text-body-lg shrink-0" aria-hidden="true">
+              {isFallback ? 'warning' : 'error'}
+            </span>
+            <span className="text-body-md">
+              {error || 'Using mockData fallback while backend endpoint is unavailable.'}
+            </span>
+          </div>
+          {onRefresh && (
+            <button
+              type="button"
+              onClick={onRefresh}
+              className="px-gutter-sm py-1 rounded-[8px] bg-surface-container-lowest text-primary border border-outline-variant text-label-sm font-label hover:bg-surface-container-low cursor-pointer"
+            >
+              Retry
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Glanceable Metrics Grid */}
       <section aria-label="Complaint statistics" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
@@ -100,22 +156,24 @@ export function DashboardPage({
           </div>
           <div className="flex items-center gap-gutter-sm">
             <span className="font-headline text-display-lg text-on-surface tabular-nums">
-              {closedCount + 7}
+              {closedCount}
             </span>
-            <span className="text-body-sm text-on-surface-variant">this semester</span>
+            <span className="text-body-sm text-on-surface-variant">verified</span>
           </div>
         </article>
 
         <article className="h-full rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-sm">
           <div className="flex items-center justify-between gap-gutter-sm">
-            <span className="text-label-sm text-on-surface-variant">Avg. Resolution Time</span>
+            <span className="text-label-sm text-on-surface-variant">Total Submitted</span>
             <span className="material-symbols-outlined text-primary text-body-lg" aria-hidden="true">
-              schedule
+              folder_open
             </span>
           </div>
           <div className="flex items-center gap-gutter-sm">
-            <span className="font-headline text-display-lg text-on-surface tabular-nums">18h</span>
-            <span className="text-body-sm text-on-surface-variant">auto-routed</span>
+            <span className="font-headline text-display-lg text-on-surface tabular-nums">
+              {complaints.length}
+            </span>
+            <span className="text-body-sm text-on-surface-variant">tickets</span>
           </div>
         </article>
       </section>
@@ -220,7 +278,20 @@ export function DashboardPage({
               </tr>
             </thead>
             <tbody className="divide-y divide-outline-variant">
-              {filteredComplaints.length === 0 ? (
+              {isLoading ? (
+                <tr>
+                  <td colSpan={6} className="px-gutter-lg py-10 text-center">
+                    <div className="flex flex-col items-center gap-gutter-sm">
+                      <span className="material-symbols-outlined text-primary text-[32px] animate-spin" aria-hidden="true">
+                        progress_activity
+                      </span>
+                      <p className="text-body-md text-on-surface-variant">
+                        Loading your complaints...
+                      </p>
+                    </div>
+                  </td>
+                </tr>
+              ) : filteredComplaints.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-gutter-lg py-10 text-center">
                     <div className="flex flex-col items-center gap-gutter-sm">
@@ -228,15 +299,19 @@ export function DashboardPage({
                         inbox
                       </span>
                       <p className="text-body-md text-on-surface-variant">
-                        No complaints match the selected filter.
+                        {complaints.length === 0
+                          ? 'No complaints submitted yet. Click "Submit New Complaint" to create one.'
+                          : 'No complaints match the selected filter.'}
                       </p>
-                      <button
-                        type="button"
-                        onClick={() => setFilter('all')}
-                        className="px-gutter-md py-2 rounded-[8px] bg-surface-container-low text-primary border border-outline-variant font-label text-label-sm hover:bg-surface-container cursor-pointer"
-                      >
-                        Show all complaints
-                      </button>
+                      {complaints.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setFilter('all')}
+                          className="px-gutter-md py-2 rounded-[8px] bg-surface-container-low text-primary border border-outline-variant font-label text-label-sm hover:bg-surface-container cursor-pointer"
+                        >
+                          Show all complaints
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>
