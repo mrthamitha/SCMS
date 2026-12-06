@@ -15,6 +15,7 @@ import {
 } from './data/mockData';
 import {
   ApiError,
+  addComplaintNote,
   getAdminComplaints,
   getAssignedComplaints,
   getComplaint,
@@ -562,6 +563,18 @@ export default function App() {
         };
       })
     );
+
+    const numericId = parseNumericComplaintId(id);
+    if (numericId && getToken()) {
+      void (async () => {
+        try {
+          await addComplaintNote(numericId, note);
+          await loadComplaintDetail(id);
+        } catch {
+          // Keep optimistic local timeline update when offline
+        }
+      })();
+    }
   }
 
   const isAuth = route === 'login' || route === 'register';
