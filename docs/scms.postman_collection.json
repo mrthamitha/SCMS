@@ -1,0 +1,111 @@
+{
+  "info": {
+    "_postman_id": "d84c9032-7a8b-4e92-9f4c-5b3f8c2a1901",
+    "name": "CINEC SCMS API Collection",
+    "description": "Postman Collection for CINEC Smart Complaint Management System (Auth, Complaints, Tracking & Verification, Admin).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api", "type": "string" },
+    { "key": "token", "value": "", "type": "string" },
+    { "key": "complaintId", "value": "3", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth & Users",
+      "item": [
+        {
+          "name": "Login Student (Saves JWT Token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "const token = res.token || (res.data && res.data.token);",
+                  "if (token) { pm.collectionVariables.set('token', token); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"student@scms.com\",\n  \"password\": \"Student@123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Get Current User (/users/me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/users/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Tracking & Verification (Nisal)",
+      "item": [
+        {
+          "name": "Get Status History Timeline",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/complaints/{{complaintId}}/history"
+          }
+        },
+        {
+          "name": "Verify & Close Complaint",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Resolution verified by student.\"\n}"
+            },
+            "url": "{{baseUrl}}/complaints/{{complaintId}}/verify"
+          }
+        },
+        {
+          "name": "Reopen Complaint",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Issue still persists; reopened for follow-up.\"\n}"
+            },
+            "url": "{{baseUrl}}/complaints/{{complaintId}}/reopen"
+          }
+        },
+        {
+          "name": "Add Follow-Up Note",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Follow-up room details added by student.\"\n}"
+            },
+            "url": "{{baseUrl}}/complaints/{{complaintId}}/notes"
+          }
+        }
+      ]
+    }
+  ]
+}
