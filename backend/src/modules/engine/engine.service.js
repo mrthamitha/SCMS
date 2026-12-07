@@ -34,6 +34,15 @@ const RULES = [
 const HIGH_PRIORITY_TRIGGERS = ["urgent", "emergency", "fire", "spark", "shock", "outage", "down", "flood", "broken"];
 const LOW_PRIORITY_TRIGGERS = ["minor", "suggestion", "request", "inquiry"];
 
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function hasKeyword(normalizedText, keyword) {
+  const pattern = new RegExp(`\\b${escapeRegex(keyword)}\\b`, "i");
+  return pattern.test(normalizedText);
+}
+
 function analyzeText(text = "") {
   const normalized = String(text || "").toLowerCase().trim();
 
@@ -47,7 +56,7 @@ function analyzeText(text = "") {
 
   let matched = null;
   for (const rule of RULES) {
-    if (rule.keywords.some((kw) => normalized.includes(kw))) {
+    if (rule.keywords.some((kw) => hasKeyword(normalized, kw))) {
       matched = rule;
       break;
     }
@@ -57,11 +66,11 @@ function analyzeText(text = "") {
   let department = matched ? matched.department : "Facilities";
   let priority = matched ? matched.priority : "MEDIUM";
 
-  if (HIGH_PRIORITY_TRIGGERS.some((kw) => normalized.includes(kw))) {
+  if (HIGH_PRIORITY_TRIGGERS.some((kw) => hasKeyword(normalized, kw))) {
     priority = "HIGH";
   } else if (
     priority !== "HIGH" &&
-    LOW_PRIORITY_TRIGGERS.some((kw) => normalized.includes(kw))
+    LOW_PRIORITY_TRIGGERS.some((kw) => hasKeyword(normalized, kw))
   ) {
     priority = "LOW";
   }

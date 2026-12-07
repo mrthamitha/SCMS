@@ -1,4 +1,9 @@
 const service = require("./complaints.service");
+const { analyzeText } = require("../engine/engine.service");
+const {
+  findDepartmentIdByName,
+  findLeastLoadedStaff,
+} = require("../staff/staff.service");
 
 async function create(req, res) {
   try {
@@ -8,17 +13,45 @@ async function create(req, res) {
       return res.status(400).json({ success: false, message: "Title and description are required." });
     }
 
-    // TODO: Sachintha ge engine eka ready unama methana analyze call karanna
+    let analyzed = { category: "General", priority: "MEDIUM", department: "Facilities" };
+    try {
+      analyzed = analyzeText(`${title.trim()} ${description.trim()} ${location?.trim() || ""}`);
+    } catch (engineErr) {
+      console.error("Smart engine fallback:", engineErr.message);
+    }
+
+    let resolvedDepartmentId = departmentId ? Number(departmentId) : null;
+    if (!resolvedDepartmentId) {
+      try {
+        resolvedDepartmentId = await findDepartmentIdByName(analyzed.department);
+      } catch (deptErr) {
+        console.error("Department lookup fallback:", deptErr.message);
+      }
+    }
+
+    let assignedStaff = null;
+    try {
+      assignedStaff = await findLeastLoadedStaff();
+    } catch (assignErr) {
+      console.error("Auto-assign fallback:", assignErr.message);
+    }
+
+    const rawPriority = (priority || analyzed.priority || "MEDIUM").toUpperCase();
+    const safePriority = ["LOW", "MEDIUM", "HIGH"].includes(rawPriority)
+      ? rawPriority
+      : "MEDIUM";
 
     const complaint = await service.createComplaint({
       userId: req.user.id,
       title: title.trim(),
       description: description.trim(),
       location: location?.trim() || null,
-      category: category || "General",
-      priority: (priority || "MEDIUM").toUpperCase(),
-      departmentId: departmentId || null,
-      attachment: req.file ? req.file.path : null,
+      category: category?.trim() || analyzed.category || "General",
+      priority: safePriority,
+      departmentId: resolvedDepartmentId,
+      assignedTo: assignedStaff ? assignedStaff.id : null,
+      assignedToName: assignedStaff ? assignedStaff.full_name : null,
+      attachment: req.file ? req.file.path.replace(/\\/g, "/") : null,
     });
 
     return res.status(201).json({ success: true, data: complaint });
