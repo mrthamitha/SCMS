@@ -5,8 +5,9 @@ import type {
   TimelineEvent,
 } from '../types';
 
-const API_BASE_URL = 'http://localhost:5000/api';
-const BACKEND_ORIGIN = 'http://localhost:5000';
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+const BACKEND_ORIGIN = API_BASE_URL.replace(/\/api\/?$/, '');
 
 export class ApiError extends Error {
   status: number;
@@ -154,11 +155,21 @@ function normalizeEvidenceUrl(rawPath?: string | null): string | undefined {
 }
 
 export function mapHistoryRowToTimeline(row: any): TimelineEvent {
+  const oldStatus = String(row.old_status ?? row.oldStatus ?? '').toUpperCase();
   const newStatus = String(row.new_status ?? row.newStatus ?? '').toUpperCase();
   const changedBy =
     row.changed_by_name ?? row.changedByName ?? row.user_name ?? 'SCMS';
   const note = row.note ?? '';
   const time = formatDbTimestamp(row.created_at ?? row.createdAt, true);
+
+  if (oldStatus && oldStatus === newStatus) {
+    return {
+      icon: 'chat',
+      title: `Follow-up note from ${changedBy}`,
+      detail: note || 'Follow-up update posted.',
+      time,
+    };
+  }
 
   if (newStatus === 'VERIFIED_CLOSED') {
     return {
@@ -177,7 +188,10 @@ export function mapHistoryRowToTimeline(row: any): TimelineEvent {
     };
   }
   if (newStatus === 'IN_PROGRESS') {
-    const isReopened = String(note).toLowerCase().includes('reopen');
+    const isReopened =
+      oldStatus === 'RESOLVED' ||
+      oldStatus === 'VERIFIED_CLOSED' ||
+      String(note).toLowerCase().includes('reopen');
     return {
       icon: isReopened ? 'replay' : 'engineering',
       title: isReopened
@@ -224,12 +238,23 @@ export function mapDbComplaintToFrontend(
     : undefined;
 
   const history = Array.isArray(historyRows) ? historyRows : [];
+  const latestTransition = history.find(
+    (h: any) =>
+      String(h?.old_status ?? '') !== String(h?.new_status ?? '') || !h?.old_status
+  );
+  const wasReopenedFromTransition =
+    String(latestTransition?.new_status ?? '').toUpperCase() === 'IN_PROGRESS' &&
+    ['RESOLVED', 'VERIFIED_CLOSED'].includes(
+      String(latestTransition?.old_status ?? '').toUpperCase()
+    );
   const latestNote =
     history.length > 0
       ? history[0]?.note ?? history[history.length - 1]?.note
       : row.resolution_note ?? row.resolutionNote ?? row.note;
 
-  const status = mapDbStatusToFrontend(row.status, latestNote);
+  const status: ComplaintStatus = wasReopenedFromTransition
+    ? 'Reopened'
+    : mapDbStatusToFrontend(row.status, latestNote);
   const priority = mapDbPriorityToFrontend(row.priority);
   const department =
     row.department_name ?? row.departmentName ?? row.department ?? 'General';
@@ -391,6 +416,13 @@ export async function verifyComplaint(id: number) {
 export async function reopenComplaint(id: number, note: string) {
   return apiRequest<any>(`/complaints/${id}/reopen`, {
     method: 'PUT',
+    body: JSON.stringify({ note }),
+  });
+}
+
+export async function addComplaintNote(id: number, note: string) {
+  return apiRequest<any>(`/complaints/${id}/notes`, {
+    method: 'POST',
     body: JSON.stringify({ note }),
   });
 }

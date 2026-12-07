@@ -6,6 +6,7 @@ const cors = require("cors");
 const adminRoutes = require("./modules/admin/admin.routes");
 const authRoutes = require("./modules/auth/auth.routes");
 const userRoutes = require("./modules/users/users.routes");
+const trackingRoutes = require("./modules/tracking/tracking.routes");
 const complaintRoutes = require("./modules/complaints/complaints.routes");
 
 const app = express();
@@ -26,6 +27,7 @@ app.get("/", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/complaints", complaintRoutes);
+app.use("/api/tracking", trackingRoutes);
 app.use("/api", adminRoutes);
 
 const PORT = process.env.PORT || 5000;
