@@ -1,5 +1,6 @@
 require("dotenv").config();
-
+const engineRoutes = require("./modules/engine/engine.routes");
+const staffRoutes = require("./modules/staff/staff.routes");
 const express = require("express");
 const cors = require("cors");
 
@@ -13,7 +14,8 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
-
+app.use("/api/engine", engineRoutes);
+app.use("/api/staff", staffRoutes);
 // uploaded files (attachments) access karanna
 app.use("/uploads", express.static("uploads"));
 
