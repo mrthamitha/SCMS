@@ -381,8 +381,9 @@ export default function App() {
       setIsFallbackMode(false);
       setSelectedId(created.id);
 
-      // Refresh from DB so joined fields (department_name, created_at) match
-      void fetchComplaintsForRole(user.role);
+      // Refresh list first, then load the newly created complaint so Track Complaint shows it
+      await fetchComplaintsForRole(user.role);
+      await loadComplaintDetail(created.id);
 
       window.setTimeout(() => {
         setRoute('detail');
