@@ -1,7 +1,7 @@
+
 import { useState, type FormEvent } from 'react';
-import { CAMPUS_BG_IMAGE, CAMPUS_HUB_IMAGE } from '../data/mockData';
 import type { AppRoute, UserRole } from '../types';
-import { CampusImage } from './Badges';
+import cinecCampus from "../assets/images/CINEC Campus.png";
 
 const ROLE_META: Record<
   UserRole,
@@ -103,17 +103,10 @@ export function LoginPage({
   }
 
   return (
-    <main className="relative flex-1 flex items-center justify-center px-gutter-lg py-gutter-xl overflow-hidden">
-      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-        <CampusImage
-          src={CAMPUS_BG_IMAGE}
-          alt=""
-          className="w-full h-full object-cover opacity-25"
-        />
-        <div className="absolute inset-0 bg-surface/75" />
-      </div>
+    <main className="relative flex-1 flex items-center justify-center px-gutter-lg py-gutter-xl overflow-hidden bg-surface">
 
       <div className="relative z-10 w-full max-w-5xl rounded-md bg-surface-container-lowest border border-outline-variant overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+
         {/* Left Column: Login Form */}
         <section className="lg:col-span-7 p-gutter-xl flex flex-col gap-gutter-lg">
           <div className="flex flex-col gap-gutter-xs">
@@ -156,10 +149,18 @@ export function LoginPage({
             </div>
           </div>
 
-          <form id="login-form" onSubmit={handleSubmit} className="flex flex-col gap-gutter-md" noValidate>
+          <form
+            id="login-form"
+            onSubmit={handleSubmit}
+            className="flex flex-col gap-gutter-md"
+            noValidate
+          >
             <div className="flex flex-col gap-gutter-xs">
               <div className="flex items-center justify-between gap-gutter-sm">
-                <label htmlFor="identifier-input" className="font-label text-label-lg text-on-surface">
+                <label
+                  htmlFor="identifier-input"
+                  className="font-label text-label-lg text-on-surface"
+                >
                   {meta.label}
                 </label>
                 <button
@@ -170,6 +171,7 @@ export function LoginPage({
                   Fill seeded email
                 </button>
               </div>
+
               <div className="relative flex items-center">
                 <span
                   className="material-symbols-outlined text-outline text-body-lg absolute left-3 pointer-events-none"
@@ -189,14 +191,21 @@ export function LoginPage({
                   className="w-full pl-10 pr-gutter-md py-2.5 rounded-[8px] bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change ease-state-change disabled:opacity-60"
                 />
               </div>
-              <span id="identifier-hint" className="text-body-sm text-on-surface-variant">
+
+              <span
+                id="identifier-hint"
+                className="text-body-sm text-on-surface-variant"
+              >
                 {meta.hint}
               </span>
             </div>
 
             <div className="flex flex-col gap-gutter-xs">
               <div className="flex items-center justify-between gap-gutter-sm">
-                <label htmlFor="password-input" className="font-label text-label-lg text-on-surface">
+                <label
+                  htmlFor="password-input"
+                  className="font-label text-label-lg text-on-surface"
+                >
                   Password
                 </label>
                 <button
@@ -207,6 +216,7 @@ export function LoginPage({
                   Forgot password?
                 </button>
               </div>
+
               <div className="relative flex items-center">
                 <span
                   className="material-symbols-outlined text-outline text-body-lg absolute left-3 pointer-events-none"
@@ -225,13 +235,17 @@ export function LoginPage({
                   placeholder="Enter your password"
                   className="w-full pl-10 pr-11 py-2.5 rounded-[8px] bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change ease-state-change disabled:opacity-60"
                 />
+
                 <button
                   type="button"
                   onClick={() => setShowPw((prev) => !prev)}
                   aria-label="Toggle password visibility"
                   className="absolute right-1.5 inline-flex items-center justify-center w-8 h-8 rounded-[8px] text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-body-lg" aria-hidden="true">
+                  <span
+                    className="material-symbols-outlined text-body-lg"
+                    aria-hidden="true"
+                  >
                     {showPw ? 'visibility_off' : 'visibility'}
                   </span>
                 </button>
@@ -261,7 +275,10 @@ export function LoginPage({
                     : 'bg-secondary-container text-on-secondary-container'
                 }`}
               >
-                <span className="material-symbols-outlined text-body-lg shrink-0" aria-hidden="true">
+                <span
+                  className="material-symbols-outlined text-body-lg shrink-0"
+                  aria-hidden="true"
+                >
                   {feedback.type === 'error' ? 'error' : 'info'}
                 </span>
                 <span className="text-body-md">{feedback.text}</span>
@@ -297,26 +314,32 @@ export function LoginPage({
           </form>
         </section>
 
-        {/* Right Column: Campus Visual & Smart Lifecycle Overview */}
+        {/* Right Column: Smart Lifecycle Overview */}
         <aside className="lg:col-span-5 bg-surface-container-low border-t lg:border-t-0 lg:border-l border-outline-variant p-gutter-xl flex flex-col justify-between gap-gutter-lg">
           <div className="flex flex-col gap-gutter-md">
-            <CampusImage
-              src={CAMPUS_HUB_IMAGE}
-              alt="CINEC Campus Malabe academic building"
-              fallbackLabel="CINEC Campus Malabe"
-              className="w-full h-44 object-cover rounded-[8px] border border-outline-variant"
-            />
+            <img
+  src={cinecCampus}
+  alt="CINEC Campus"
+  className="w-full h-44 object-cover rounded-[8px] border border-outline-variant"
+/>
 
             <div className="flex flex-col gap-gutter-xs">
               <div className="inline-flex items-center gap-gutter-xs self-start px-gutter-sm py-1 rounded-full bg-accent-container text-on-accent-container">
-                <span className="material-symbols-outlined text-body-sm" aria-hidden="true">
+                <span
+                  className="material-symbols-outlined text-body-sm"
+                  aria-hidden="true"
+                >
                   auto_awesome
                 </span>
-                <span className="text-label-sm">Automated Campus Routing</span>
+                <span className="text-label-sm">
+                  Automated Campus Routing
+                </span>
               </div>
+
               <h2 className="font-headline text-headline-md text-on-surface">
                 Faster, transparent resolution at CINEC
               </h2>
+
               <p className="text-body-md text-on-surface-variant text-pretty">
                 Every complaint is automatically categorized, prioritized, and tracked until verified.
               </p>
@@ -324,23 +347,34 @@ export function LoginPage({
 
             <ul className="flex flex-col gap-gutter-sm pt-gutter-xs">
               <li className="flex items-start gap-gutter-sm">
-                <span className="material-symbols-outlined text-primary text-body-lg mt-0.5 shrink-0" aria-hidden="true">
+                <span
+                  className="material-symbols-outlined text-primary text-body-lg mt-0.5 shrink-0"
+                  aria-hidden="true"
+                >
                   category
                 </span>
                 <span className="text-body-md text-on-surface">
                   Smart categorization &amp; priority assignment
                 </span>
               </li>
+
               <li className="flex items-start gap-gutter-sm">
-                <span className="material-symbols-outlined text-primary text-body-lg mt-0.5 shrink-0" aria-hidden="true">
+                <span
+                  className="material-symbols-outlined text-primary text-body-lg mt-0.5 shrink-0"
+                  aria-hidden="true"
+                >
                   track_changes
                 </span>
                 <span className="text-body-md text-on-surface">
                   Real-time status tracking by department
                 </span>
               </li>
+
               <li className="flex items-start gap-gutter-sm">
-                <span className="material-symbols-outlined text-primary text-body-lg mt-0.5 shrink-0" aria-hidden="true">
+                <span
+                  className="material-symbols-outlined text-primary text-body-lg mt-0.5 shrink-0"
+                  aria-hidden="true"
+                >
                   verified
                 </span>
                 <span className="text-body-md text-on-surface">
@@ -352,14 +386,22 @@ export function LoginPage({
 
           <article className="rounded-[8px] bg-surface-container-lowest border border-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
             <div className="flex items-center gap-gutter-sm">
-              <span className="material-symbols-outlined text-primary text-body-lg" aria-hidden="true">
+              <span
+                className="material-symbols-outlined text-primary text-body-lg"
+                aria-hidden="true"
+              >
                 support_agent
               </span>
-              <h3 className="font-headline text-title-md text-on-surface">Malabe IT Helpdesk</h3>
+              <h3 className="font-headline text-title-md text-on-surface">
+                Malabe IT Helpdesk
+              </h3>
             </div>
+
             <p className="text-body-sm text-on-surface-variant">
               Having trouble accessing your student or staff account? Reach us at{' '}
-              <span className="font-mono text-mono-sm text-primary">scms-support@cinec.edu</span>
+              <span className="font-mono text-mono-sm text-primary">
+                scms-support@cinec.edu
+              </span>
             </p>
           </article>
         </aside>

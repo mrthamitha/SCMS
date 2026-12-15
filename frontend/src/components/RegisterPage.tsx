@@ -1,5 +1,7 @@
+
 import { useState, type FormEvent } from 'react';
-import { CAMPUS_BG_IMAGE, CAMPUS_HUB_IMAGE } from '../data/mockData';
+import { CAMPUS_BG_IMAGE } from '../data/mockData';
+import cinecCampus from "../assets/images/CINEC Campus.png";
 import type { AppRoute, UserRole } from '../types';
 import { CampusImage } from './Badges';
 
@@ -52,6 +54,7 @@ export function RegisterPage({
       });
       return;
     }
+
     if (password.length < 8) {
       setFeedback({
         type: 'error',
@@ -59,6 +62,7 @@ export function RegisterPage({
       });
       return;
     }
+
     if (password !== confirmPassword) {
       setFeedback({
         type: 'error',
@@ -66,6 +70,7 @@ export function RegisterPage({
       });
       return;
     }
+
     if (!acceptedTerms) {
       setFeedback({
         type: 'error',
@@ -111,6 +116,7 @@ export function RegisterPage({
       </div>
 
       <div className="relative z-10 w-full max-w-5xl rounded-md bg-surface-container-lowest border border-outline-variant overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+
         {/* Left Column: Registration Form */}
         <section className="lg:col-span-7 p-gutter-xl flex flex-col gap-gutter-lg">
           <div className="flex flex-col gap-gutter-xs">
@@ -144,6 +150,7 @@ export function RegisterPage({
               </span>
               <span className="text-label-lg">Student</span>
             </button>
+
             <button
               type="button"
               role="tab"
@@ -163,7 +170,12 @@ export function RegisterPage({
             </button>
           </div>
 
-          <form id="register-form" onSubmit={handleSubmit} className="flex flex-col gap-gutter-md" noValidate>
+          <form
+            id="register-form"
+            onSubmit={handleSubmit}
+            className="flex flex-col gap-gutter-md"
+            noValidate
+          >
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
               <label className="flex flex-col gap-gutter-xs">
                 <span className="font-label text-label-lg text-on-surface">Full name</span>
@@ -366,10 +378,9 @@ export function RegisterPage({
         {/* Right Column: Campus Onboarding & Verification Info */}
         <aside className="lg:col-span-5 bg-surface-container-low border-t lg:border-t-0 lg:border-l border-outline-variant p-gutter-xl flex flex-col justify-between gap-gutter-lg">
           <div className="flex flex-col gap-gutter-md">
-            <CampusImage
-              src={CAMPUS_HUB_IMAGE}
-              alt="CINEC Campus Malabe academic building"
-              fallbackLabel="CINEC Campus Malabe"
+            <img
+              src={cinecCampus}
+              alt="CINEC Campus Malabe"
               className="w-full h-44 object-cover rounded-[8px] border border-outline-variant"
             />
 
@@ -380,9 +391,11 @@ export function RegisterPage({
                 </span>
                 <span className="text-label-sm">Verified Campus Access</span>
               </div>
+
               <h2 className="font-headline text-headline-md text-on-surface">
                 Why your faculty &amp; ID matter
               </h2>
+
               <p className="text-body-md text-on-surface-variant text-pretty">
                 Your registration profile lets SCMS route complaints to the right department without manual delays.
               </p>
@@ -397,6 +410,7 @@ export function RegisterPage({
                   Direct assignment to academic or facility units
                 </span>
               </li>
+
               <li className="flex items-start gap-gutter-sm">
                 <span className="material-symbols-outlined text-primary text-body-lg mt-0.5 shrink-0" aria-hidden="true">
                   notifications_active
@@ -405,6 +419,7 @@ export function RegisterPage({
                   Email alerts on status and priority updates
                 </span>
               </li>
+
               <li className="flex items-start gap-gutter-sm">
                 <span className="material-symbols-outlined text-primary text-body-lg mt-0.5 shrink-0" aria-hidden="true">
                   task_alt
@@ -425,6 +440,7 @@ export function RegisterPage({
                 Need Registration Help?
               </h3>
             </div>
+
             <p className="text-body-sm text-on-surface-variant">
               New intake students whose IDs are not yet active can email{' '}
               <span className="font-mono text-mono-sm text-primary">scms-support@cinec.edu</span>
