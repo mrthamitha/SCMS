@@ -1,149 +1,126 @@
-# Smart Complaint Management System (SCMS)
+SCMS — Smart Complaint Management System
+A full-stack web application built for CINEC Campus to simplify and streamline the complaint submission, management, tracking, and resolution process within an educational institution.
 
-CINEC Campus Smart Complaint Management System — full-stack web application built with **React + TypeScript + Vite + Tailwind CSS** (frontend), **Node.js + Express** (backend), and **MySQL** (database).
+Developed as a group project for a module assignment — BSc (Hons) Software Engineering.
 
----
+Features
+Multi-Role Access — Students, Staff, and Admins with role-based dashboards
+Complaint Submission — Submit complaints with photo evidence (file upload)
+Automatic Categorization — Engine auto-assigns category, priority, and department
+Auto Staff Assignment — Least-loaded staff member is assigned automatically
+Department Queue — Staff view and manage complaints routed to their department
+Resolution Workflow — Staff resolve with notes; submitters confirm the fix
+Complaint Closure — A complaint closes only after the submitter verifies the resolution (re-open supported)
+Full Timeline — Every status change is recorded in an audit trail (status_history)
+Ticket IDs — Human-friendly format: SCMS-2026-0001
+Tech Stack
+Layer	Technology
+Frontend	React.js, TypeScript, Vite
+Backend	Node.js, Express.js
+Database	MySQL (XAMPP)
+Auth	JWT (JSON Web Tokens), bcrypt
+Uploads	Multer
+Project Structure
+text
 
-## Team Modules
+SCMS/
+├── backend/
+│   ├── src/
+│   │   ├── config/         # DB connection
+│   │   ├── middleware/     # JWT auth middleware
+│   │   ├── modules/
+│   │   │   ├── auth/       # Register / login
+│   │   │   ├── complaints/ # Complaint CRUD + upload
+│   │   │   ├── engine/     # Auto categorize / prioritize / assign
+│   │   │   ├── staff/      # Staff queue + resolve
+│   │   │   ├── tracking/   # Timeline + verify & close
+│   │   │   ├── users/      # User management
+│   │   │   └── admin/      # Admin operations
+│   │   └── server.js
+│   └── .env.example
+├── frontend/
+│   └── src/
+│       ├── components/     # Pages (Dashboard, Queue, Track, Submit...)
+│       ├── services/       # API client (api.ts)
+│       ├── data/           # Mock data fallback
+│       └── types.ts
+└── database/
+    ├── 00_reset_db.sql
+    ├── 01_users.sql
+    ├── 02_departments.sql
+    ├── 03_complaints.sql
+    ├── 04_status_history.sql
+    └── 05_seed.sql
+Getting Started
+Prerequisites
+Node.js (LTS)
+XAMPP — MySQL running
+Git
+1. Clone
+Bash
 
-| Member | Module | Primary Folder(s) |
-| :--- | :--- | :--- |
-| **Hiruni** | Integration Lead, QA & Admin Module | `backend/src/modules/admin/`, `docs/`, `README.md` |
-| **Chamudi** | Auth & Seed Data | `backend/src/modules/auth/`, `backend/src/modules/users/`, `database/05_seed.sql` |
-| **Thamitha** | Complaints Backend Module | `backend/src/modules/complaints/`, `database/03_complaints.sql` |
-| **Sachintha** | Smart Engine & Staff APIs | `backend/src/modules/engine/`, `backend/src/modules/staff/` |
-| **Nisal** | Tracking & History | `backend/src/modules/tracking/`, `database/04_status_history.sql` |
-| **Dahami** | Frontend UI & API Connection | `frontend/src/` |
+git clone https://github.com/mrthamitha/SCMS.git
+cd SCMS
+git checkout develop
+2. Database
+Start MySQL in XAMPP, then:
 
----
+Bash
 
-## Prerequisites
-
-- **Node.js** (v18+ or v22+) and **npm**
-- **XAMPP** (Apache + MySQL / MariaDB) or standalone **MySQL 8+**
-
----
-
-## 1. Database Setup (XAMPP / MySQL)
-
-1. Open **XAMPP Control Panel** and start **Apache** and **MySQL**.
-2. Open **phpMyAdmin** at `http://localhost/phpmyadmin` (or use the MySQL CLI).
-3. Run the SQL files in `database/` in the exact order below:
-   1. `database/00_reset_db.sql` *(drops & recreates `complaint_management` cleanly)*
-   2. `database/01_users.sql`
-   3. `database/02_departments.sql`
-   4. `database/03_complaints.sql`
-   5. `database/04_status_history.sql` *(Note: skip until Nisal's tracking SQL is merged; the current file is a placeholder)*
-   6. `database/05_seed.sql` *(seeds 3 demo users, 4 departments, and 3 sample complaints)*
-
-### MySQL CLI alternative (from repo root)
-
-```bash
 mysql -u root < database/00_reset_db.sql
 mysql -u root < database/01_users.sql
 mysql -u root < database/02_departments.sql
 mysql -u root < database/03_complaints.sql
-# Run 04_status_history.sql once implemented:
-# mysql -u root < database/04_status_history.sql
+mysql -u root < database/04_status_history.sql
 mysql -u root < database/05_seed.sql
-```
+3. Backend
+Bash
 
-### Seeded Demo Accounts (`database/05_seed.sql`)
-
-- **Student (`USER`)**: `student@scms.com`
-- **Staff (`STAFF`)**: `staff@scms.com`
-- **Admin (`ADMIN`)**: `admin@scms.com`
-
-*(Passwords in `05_seed.sql` are bcrypt-hashed; you can also register a fresh `USER` account via `POST /api/auth/register`.)*
-
----
-
-## 2. Backend Setup
-
-```bash
 cd backend
-npm install
-```
+cp .env.example .env
+Edit .env and set a JWT_SECRET with at least 32 characters:
 
-Create `backend/.env` from `backend/.env.example`:
+env
 
-```env
 PORT=5000
 DB_HOST=localhost
 DB_USER=root
 DB_PASSWORD=
 DB_NAME=complaint_management
-JWT_SECRET=change_this_to_a_strong_secret
-```
+JWT_SECRET=change_this_to_a_long_random_string_min_32_chars
+Bash
 
-> **Important:** `JWT_SECRET` is required by `auth.service.js` and `auth.middleware.js`. Leave `DB_PASSWORD=` empty if using default XAMPP MySQL settings.
-
-Start the backend server (runs on `http://localhost:5000`):
-
-```bash
+npm install
 npm run dev
-```
+Backend runs at http://localhost:5000
 
-Or without nodemon:
+4. Frontend
+Bash
 
-```bash
-npm start
-```
-
----
-
-## 3. Frontend Setup
-
-```bash
 cd frontend
 npm install
 npm run dev
-```
+Frontend runs at http://localhost:3000
 
-The frontend runs on `http://localhost:3000`.
+API Overview
+Method	Endpoint	Description
+POST	/api/auth/register	Register (fullName, registrationNo, email, faculty, accountType, password)
+POST	/api/auth/login	Login — accepts identifier (email or reg. no) + password
+POST	/api/complaints	Submit complaint (multipart, optional attachment)
+GET	/api/complaints/my	My complaints
+GET	/api/complaints/:id	Complaint detail
+GET	/api/staff/assigned	Staff queue (STAFF/ADMIN)
+PUT	/api/staff/complaints/:id/resolve	Resolve with note (STAFF/ADMIN)
+GET	/api/tracking/:id	Timeline / status history
+Auth header: Authorization: Bearer <token>
 
-Useful frontend scripts:
-- `npm run lint` — TypeScript check (`tsc --noEmit`)
-- `npm run build` — Production build (`vite build`)
-
----
-
-## 4. Shared Conventions
-
-### Status Mapping
-
-| Frontend Display | Database Value |
-| :--- | :--- |
-| Assigned | `ASSIGNED` |
-| In Progress | `IN_PROGRESS` |
-| Verify Fix | `RESOLVED` |
-| Verified & Closed | `VERIFIED_CLOSED` |
-| Reopened | `IN_PROGRESS` *(with note)* |
-
-### Complaint ID & Auth Token
-
-- **ID Format:** DB `INT AUTO_INCREMENT` → formatted in frontend as `SCMS-2026-0001` via `"SCMS-2026-" + String(id).padStart(4, "0")`.
-- **Auth Token:** Stored in `localStorage["scms_token"]` and sent via `Authorization: Bearer <token>`.
-
----
-
-## 5. Git Branch & PR Rules
-
-- Every member works on their own branch: `<name>/<module>`
-- Before opening a PR, sync with `develop`:
-  ```bash
-  git pull origin develop
-  ```
-- Open small PRs targeting `develop` (not `main`).
-- Coordinate changes to shared files (`frontend/src/App.tsx`, `package.json`, `backend/src/server.js`) with the team.
-
----
-
-## 6. Documentation
-
-- [API Contract](docs/api-contract.md)
-- [End-to-End Test Plan & QA Report](docs/e2e-test-plan.md)
-- [Bug Log (GitHub Issues)](docs/bug-log.md)
-- [Deployment Plan (Render + Vercel)](docs/deployment-plan.md)
-- [Project Plan](docs/project-plan.md)
-- [Requirements](docs/requirements.md)
+Team
+Member	Contribution
+Thamitha (Team Lead)	Integration, complaints module, DB schema, repo & PR management
+Chamudi	Authentication module, security, seed data
+Sachintha	Auto-assignment engine, staff APIs
+Nisal	Status history, tracking & verification APIs
+Dahami	Frontend development, API integration
+Hiruni	Testing, merges, documentation
+License
+This project was developed for educational purposes at CINEC Campus.
