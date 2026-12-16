@@ -5,10 +5,10 @@ const { register, login } = require("./auth.controller");
 
 const router = express.Router();
 
-// Allow only 5 login attempts within 15 minutes
+// Allow up to 50 login attempts within 15 minutes (relaxed for demo)
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 5,
+    limit: 50,   // was 5 — relaxed for demo
   standardHeaders: "draft-8",
   legacyHeaders: false,
   message: {
